@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Suivi de visites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light;
+      --bg: #f4f7fc;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(66, 133, 244, 0.14), transparent 44%),
+                 radial-gradient(circle at 88% 4%, rgba(155, 114, 203, 0.14), transparent 42%),
+                 radial-gradient(circle at 50% 100%, rgba(217, 101, 112, 0.08), transparent 48%);
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --glass: rgba(244, 247, 252, 0.82);
+      --tx: #121826;
+      --mu: #5c687e;
+      --bd: rgba(66, 133, 244, 0.16);
+      --bd-strong: rgba(155, 114, 203, 0.34);
+      --ac: #1a73e8;
+      --gem-blue: #4285F4;
+      --gem-violet: #9B72CB;
+      --gem-pink: #D96570;
+      --gem-grad: linear-gradient(135deg, #4285F4 0%, #9B72CB 52%, #D96570 100%);
+      --gem-grad-soft: linear-gradient(135deg, rgba(66, 133, 244, 0.11) 0%, rgba(155, 114, 203, 0.11) 52%, rgba(217, 101, 112, 0.11) 100%);
+      --on: #ffffff;
+      --wa: #d97706;
+      --ok: #059669;
+      --shadow: 0 10px 28px -6px rgba(24, 39, 75, 0.08), 0 2px 8px -1px rgba(24, 39, 75, 0.04);
+      --input-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0b0f19;
+        --bg-glow: radial-gradient(circle at 12% 0%, rgba(66, 133, 244, 0.18), transparent 45%),
+                   radial-gradient(circle at 88% 6%, rgba(155, 114, 203, 0.17), transparent 42%),
+                   radial-gradient(circle at 50% 100%, rgba(217, 101, 112, 0.1), transparent 48%);
+        --card: rgba(20, 26, 41, 0.84);
+        --card-solid: #141a29;
+        --glass: rgba(11, 15, 25, 0.82);
+        --tx: #eef2fb;
+        --mu: #94a1ba;
+        --bd: rgba(138, 180, 248, 0.14);
+        --bd-strong: rgba(155, 114, 203, 0.32);
+        --ac: #8ab4f8;
+        --gem-blue: #669df6;
+        --gem-violet: #b388eb;
+        --gem-pink: #f28b82;
+        --gem-grad: linear-gradient(135deg, #669df6 0%, #b388eb 52%, #f28b82 100%);
+        --gem-grad-soft: linear-gradient(135deg, rgba(102, 157, 246, 0.14) 0%, rgba(179, 136, 235, 0.14) 52%, rgba(242, 139, 130, 0.14) 100%);
+        --on: #09101d;
+        --wa: #fbbf24;
+        --ok: #34d399;
+        --shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.45), 0 2px 8px -1px rgba(0, 0, 0, 0.3);
+        --input-bg: rgba(14, 19, 32, 0.92);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b0f19;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(66, 133, 244, 0.18), transparent 45%),
+                 radial-gradient(circle at 88% 6%, rgba(155, 114, 203, 0.17), transparent 42%),
+                 radial-gradient(circle at 50% 100%, rgba(217, 101, 112, 0.1), transparent 48%);
+      --card: rgba(20, 26, 41, 0.84);
+      --card-solid: #141a29;
+      --glass: rgba(11, 15, 25, 0.82);
+      --tx: #eef2fb;
+      --mu: #94a1ba;
+      --bd: rgba(138, 180, 248, 0.14);
+      --bd-strong: rgba(155, 114, 203, 0.32);
+      --ac: #8ab4f8;
+      --gem-blue: #669df6;
+      --gem-violet: #b388eb;
+      --gem-pink: #f28b82;
+      --gem-grad: linear-gradient(135deg, #669df6 0%, #b388eb 52%, #f28b82 100%);
+      --gem-grad-soft: linear-gradient(135deg, rgba(102, 157, 246, 0.14) 0%, rgba(179, 136, 235, 0.14) 52%, rgba(242, 139, 130, 0.14) 100%);
+      --on: #09101d;
+      --wa: #fbbf24;
+      --ok: #34d399;
+      --shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.45), 0 2px 8px -1px rgba(0, 0, 0, 0.3);
+      --input-bg: rgba(14, 19, 32, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--tx);
+      font: 15px/1.45 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 0 14px 36px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* En-tête Glassmorphique Gemini */
+    .gem-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 0 -14px 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .gem-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .gem-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .gem-sparkle-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--gem-grad-soft);
+      border: 1px solid var(--bd-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(155, 114, 203, 0.16);
+    }
+
+    .gem-sparkle-svg {
+      width: 20px;
+      height: 20px;
+      animation: gemPulse 4.5s ease-in-out infinite;
+    }
+
+    @keyframes gemPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(8deg); }
+    }
+
+    .gem-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--gem-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gem-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mu);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .gem-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gem-blue);
+      box-shadow: 0 0 8px var(--gem-blue);
+    }
+
+    .gem-dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .gem-dot.busy {
+      background: var(--gem-violet);
+      animation: pulseDot 1s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.4; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    .gem-theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      color: var(--tx);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .gem-theme-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Barre d'onglets pilules Gemini */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 999px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs button {
+      flex: 1;
+      padding: 8px 10px;
+      border: 0;
+      background: transparent;
+      color: var(--mu);
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .tabs button:hover:not(.on) {
+      color: var(--tx);
+      background: var(--gem-grad-soft);
+    }
+
+    .tabs button.on {
+      background: var(--gem-grad);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(66, 133, 244, 0.32);
+    }
+
+    h2 {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 18px 4px 8px;
+      color: var(--mu);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Cartes surfaces Gemini */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--bd);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .card.gem-hero {
+      background: linear-gradient(var(--card-solid), var(--card-solid)) padding-box,
+                  var(--gem-grad) border-box;
+      border: 1.5px solid transparent;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .row:first-child {
+      padding-top: 2px;
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+
+    .row small {
+      display: block;
+      color: var(--mu);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    /* Champs de saisie & contrôles */
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      background: var(--input-bg);
+      color: var(--tx);
+      font: inherit;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gem-blue);
+      box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.16);
+    }
+
+    .g {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Boutons pilules Gemini */
+    button.b {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--gem-grad);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(66, 133, 244, 0.24);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button.b:active {
+      transform: scale(0.96);
+    }
+
+    button.s {
+      background: var(--card-solid);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      box-shadow: none;
+      font-weight: 600;
+      padding: 8px 14px;
+      font-size: 13.5px;
+    }
+
+    button.s:hover {
+      border-color: var(--bd-strong);
+      background: var(--gem-grad-soft);
+    }
+
+    /* Grille KPI */
+    .k {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .k div {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 16px;
+      background: var(--gem-grad-soft);
+    }
+
+    .k b {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--gem-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .k small {
+      color: var(--mu);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .w {
+      color: var(--wa);
+      font-weight: 600;
+    }
+
+    /* Graphique hebdomadaire empilé */
+    .wbars {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding-top: 6px;
+    }
+
+    .wb {
+      height: 124px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--gem-grad-soft);
+      border: 1px solid var(--bd);
+    }
+
+    .wb div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 18px;
+      transition: height 0.3s ease;
+    }
+
+    .wb span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .wbars small {
+      display: block;
+      color: var(--mu);
+      font-size: 11px;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 4px 0;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .pbar {
+      height: 7px;
+      background: var(--bd);
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .pbar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .r {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    .ok {
+      color: var(--ok);
+    }
+
+    .mu {
+      color: var(--mu);
+    }
+
+    .note {
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    /* Fiche contact plein écran */
+    #fiche {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      overflow-y: auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Toast Gemini */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(8px);
+      background: var(--gem-grad);
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 8px 24px rgba(66, 133, 244, 0.36);
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+      z-index: 50;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Pilules Produits */
+    .pc {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      margin: 6px 6px 0 0;
+      border: 1px solid var(--bd);
+      background: var(--input-bg);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pc input {
+      width: auto;
+      margin: 0;
+      accent-color: #9b72cb;
+    }
+
+    .pc:has(input:checked) {
+      background: var(--gem-grad);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(155, 114, 203, 0.28);
+    }
+
+    /* Cartes d'action photo carburant */
+    .gem-photo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 13px 16px;
+      border-radius: 999px;
+      background: var(--gem-grad);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(66, 133, 244, 0.28);
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    .gem-photo-btn:active {
+      transform: scale(0.98);
+    }
+
+    .gem-photo-btn.secondary {
+      background: var(--card);
+      color: var(--tx);
+      border: 1px solid var(--bd-strong);
+      box-shadow: var(--shadow);
+    }
+  </style>
+  <!-- SDK Firebase Compat (chargement non bloquant) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header class="gem-header">
+    <div class="gem-topbar">
+      <div class="gem-brand">
+        <div class="gem-sparkle-badge" aria-hidden="true">
+          <svg class="gem-sparkle-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gemSparkGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="52%" stop-color="#9B72CB"/>
+                <stop offset="100%" stop-color="#D96570"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 2C14.7 8.4 19.6 13.3 26 14C19.6 14.7 14.7 19.6 14 26C13.3 19.6 8.4 14.7 2 14C8.4 13.3 13.3 8.4 14 2Z" fill="url(#gemSparkGrad)"/>
+          </svg>
+        </div>
+        <span class="gem-title">Suivi de visites</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="gem-status-pill">
+          <span class="gem-dot" id="stdot"></span>
+          <span id="st">Connexion…</span>
+        </span>
+        <button class="gem-theme-btn" data-a="thm" title="Basculer le thème clair / sombre" aria-label="Changer le thème">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Navigation principale"></nav>
+  </header>
+
+  <main>
+    <div id="sync"></div>
+    <div id="app"></div>
+  </main>
+
+  <div id="fiche"></div>
+  <div id="toast"></div>
+
+  <script>
+    // --- Configuration Firebase personnelle intégrée en dur ---
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAY2zfrZyc4YmPHdQ5NehsAdARtsTexEHs",
+      authDomain: "suivi-visites.firebaseapp.com",
+      databaseURL: "https://suivi-visites-default-rtdb.firebaseio.com",
+      projectId: "suivi-visites",
+      storageBucket: "suivi-visites.firebasestorage.app",
+      messagingSenderId: "113833595159",
+      appId: "1:113833595159:web:c5d8a3f27a5006b6996752"
+    };
+
+    // --- Utilitaires généraux ---
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const key = n => norm(n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean).sort().join(' ');
+    const tc = s => s.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+    const today = () => {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    };
+    const dayDiff = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+    const fd = d => d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : 'jamais vu';
+    const hhmm = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+
+    // --- Constantes métier & Palette Gemini ---
+    const SPECS = ['MG', 'Gynéco', 'Psy', 'Neuro', 'MG H', 'RT', 'Psy H', 'Phar H', 'Pharmacie', 'Grossiste'];
+    const SPMAP = { 'MG CSB': 'MG H', 'RT CSB': 'RT' };
+    const MO = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+    const PRODS = ['Seresta', 'Seroplex', 'Ebixa', 'Colprone', 'Dibase', 'Temesta'];
+    const FLAGS = [
+      ['am', '🕘', 'Ne travaille pas l’après-midi'],
+      ['rdv', '📅', 'Uniquement sur rendez-vous']
+    ];
+    const FUELS = ['Sans plomb (SSP)', 'Gasoil', 'Gasoil sans soufre', 'Autre'];
+    const EVT = [
+      ['Férié', '🎌', 1],
+      ['Réunion', '👥', 0],
+      ['Formation', '🎓', 0],
+      ['Congé', '🏖', 1],
+      ['Maladie', '🤒', 1],
+      ['Autre', '📌', 0]
+    ];
+    const CCOL = ['#4285F4', '#D96570', '#9B72CB'];
+
+    // --- État global de l'application ---
+    let ST = { doctors: [], visits: {}, ign: [], regs: [], evs: [], fu: [] };
+    let canSave = true;
+    let tab = 'jour';
+    let date = today();
+    let sec = '';
+    let q = '';
+    let dq = '';
+    let delK = null;
+    let imp = null;
+    let editK = null;
+    let so = 'old';
+    let vm = 'sec';
+    let cs = null;
+    let cl = true;
+    let wo = 0;
+    let cso = 'nom';
+    let cr = true;
+    let wd = null;
+    let dp = false;
+    let rest = null;
+
+    let ed = null, edNew = false, edSnap = null, tt = null, vjOpen = false;
+    let cg = null, jg = null, rgOpen = false, fcl = true, fper = 30, aper = 30;
+    let hk = null, hdel = null, fk = null, fed = false, fie = false, hasc = false;
+    let fuO = false, fuE = null, fuM = 0, fuD = null, fuBusy = false, fuMsg = '', fuLast = null;
+    let tourOpen = true, tourReg = '__all', tourMode = 'week', tourPace = 10, tourSeed = 0;
+
+    // --- Persistance Cloud (Firebase Firestore Temps Réel) + Cache Local ---
+    let db = null, fbAuth = null, fbApp = null, unsubCloud = null, fbState = 'connecting';
+    const CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const dirty = new Set();
+    let timer = null, flash = '', busy = false, offline = false;
+
+    const getFbCfg = () => {
+      try {
+        const raw = localStorage.getItem('visites_fb_cfg');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    };
+
+    const isCustomFbCfg = () => {
+      try {
+        return !!localStorage.getItem('visites_fb_cfg');
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const getFbCode = () => {
+      try {
+        const c = (localStorage.getItem('visites_fb_code') || 'default').trim();
+        return c.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+      } catch (e) {
+        return 'default';
+      }
+    };
+
+    const pendIds = () => {
+      try {
+        return JSON.parse(localStorage.getItem('dm_dirty') || '[]');
+      } catch (e) {
+        return [];
+      }
+    };
+
+    const setPend = a => {
+      try {
+        localStorage.setItem('dm_dirty', JSON.stringify([...new Set(a)]));
+      } catch (e) {}
+    };
+
+    function parseFirebaseConfigInput(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      let txt = raw.trim();
+      const firstBrace = txt.indexOf('{');
+      const lastBrace = txt.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        txt = txt.slice(firstBrace, lastBrace + 1);
+      }
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId', 'databaseURL'];
+      const cfg = {};
+      for (const k of keys) {
+        const re = new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']');
+        const m = txt.match(re);
+        if (m && m[1]) cfg[k] = m[1].trim();
+      }
+      if (!cfg.apiKey || !cfg.projectId) {
+        try {
+          const parsed = JSON.parse(txt);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (e) {}
+        return null;
+      }
+      return cfg;
+    }
+
+    function setStatus(t) {
+      const el = $('#st');
+      const dot = $('#stdot');
+      if (el) el.textContent = t;
+      if (dot) {
+        dot.className = 'gem-dot' + (
+          t === 'Synchronisé' ? ' ok' :
+          (t.includes('…') || t.includes('Connexion')) ? ' busy' : ''
+        );
+      }
+    }
+
+    function toast(m) {
+      const t = $('#toast');
+      if (!t) return;
+      t.textContent = m;
+      t.classList.add('show');
+      clearTimeout(tt);
+      tt = setTimeout(() => { t.classList.remove('show'); }, 1500);
+    }
+
+    const docList = id => {
+      if (id === 'doctors') return ST.doctors;
+      if (id === 'ign') return ST.ign;
+      if (id === 'regs') return ST.regs;
+      if (id === 'events') return ST.evs;
+      if (id === 'fuel') return ST.fu;
+      return ST.visits[id.slice(2)] || [];
+    };
+
+    function isTypingInForm() {
+      const el = document.activeElement;
+      return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+    }
+
+    function save(id) {
+      if (!canSave) return;
+      try {
+        localStorage.setItem('dm_' + id, JSON.stringify(docList(id)));
+      } catch (e) {}
+      dirty.add(id);
+      setPend([...pendIds(), id]);
+      clearTimeout(timer);
+      timer = setTimeout(flush, 350);
+      setStatus('Enregistrement…');
+    }
+
+    async function flush() {
+      if (busy) return;
+      if (!db) {
+        setStatus(flash || (navigator.onLine === false ? 'Hors réseau' : 'Mode local'));
+        flash = '';
+        return;
+      }
+      busy = true;
+      if (fbState === 'on' && tab === 'imp' && !isTypingInForm()) render();
+      try {
+        const allToSync = new Set([...dirty, ...pendIds()]);
+        dirty.clear();
+        const spaceCode = getFbCode();
+        for (const id of allToSync) {
+          const list = JSON.parse(JSON.stringify(docList(id)));
+          try {
+            localStorage.setItem('dm_' + id, JSON.stringify(list));
+          } catch (e) {}
+          const ref = db.collection('visites_spaces').doc(spaceCode).collection('docs').doc(id);
+          try {
+            await ref.set({ list, updatedAt: Date.now(), clientId: CLIENT_ID });
+            offline = false;
+            setPend(pendIds().filter(x => x !== id));
+          } catch (e) {
+            dirty.add(id);
+            setPend([...pendIds(), id]);
+            offline = true;
+            throw e;
+          }
+        }
+        fbState = 'on';
+        setStatus(flash || 'Synchronisé');
+        flash = '';
+      } catch (e) {
+        fbState = 'err';
+        setStatus(navigator.onLine === false ? 'Hors réseau' : 'Erreur synchro');
+      }
+      busy = false;
+      updBanner();
+      if (tab === 'imp' && !isTypingInForm()) render();
+    }
+
+    function ingest(id, list) {
+      list = Array.isArray(list) ? JSON.parse(JSON.stringify(list)) : [];
+      if (id === 'doctors') ST.doctors = list;
+      else if (id === 'ign') ST.ign = list;
+      else if (id === 'regs') ST.regs = list;
+      else if (id === 'events') ST.evs = list;
+      else if (id === 'fuel') ST.fu = list;
+      else if (id.startsWith('v-')) ST.visits[id.slice(2)] = list;
+    }
+
+    function postIngestCleanup() {
+      const GR = new Set(['cogepha', 'kipropha', 'karray pharma', 'express pharma']);
+      let mg = 0;
+      ST.doctors.forEach(d => {
+        if (d.s === 'Pharmacie' && GR.has(d.k)) {
+          d.s = 'Grossiste';
+          mg++;
+        }
+        if (SPMAP[d.s]) {
+          d.s = SPMAP[d.s];
+          mg++;
+        }
+      });
+      if (mg) save('doctors');
+
+      if (sec && sec !== '__none' && !ST.doctors.some(d => d.z === sec)) sec = '';
+      if (!ST.regs.length || (jg !== null && jg !== '__none' && !ST.regs.some(x => x.r === jg))) jg = null;
+    }
+
+    function readLocalCache() {
+      try {
+        const ui = JSON.parse(localStorage.getItem('visites_ui') || '{}');
+        if (ui.jg !== undefined) jg = ui.jg;
+        if (typeof ui.sec === 'string') sec = ui.sec;
+        if (['old', 'new', 'nom'].includes(ui.so)) so = ui.so;
+        const savedTheme = localStorage.getItem('visites_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('dm_') && k !== 'dm_dirty') {
+            ingest(k.slice(3), JSON.parse(localStorage.getItem(k)));
+          }
+        }
+        postIngestCleanup();
+      } catch (e) {}
+    }
+
+    function saveUI() {
+      try {
+        localStorage.setItem('visites_ui', JSON.stringify({ jg, sec, so }));
+      } catch (e) {}
+    }
+
+    function mergeRemoteDocIntoLocal(id, remoteList) {
+      if (!Array.isArray(remoteList)) return false;
+      const o = {};
+      if (id === 'doctors') o.doctors = remoteList;
+      else if (id === 'ign') o.ign = remoteList;
+      else if (id === 'regs') o.regs = remoteList;
+      else if (id === 'events') o.evs = remoteList;
+      else if (id === 'fuel') o.fu = remoteList;
+      else if (id.startsWith('v-')) o.visits = { [id.slice(2)]: remoteList };
+      else return false;
+
+      let changed = false;
+      if (o.doctors) {
+        const have = new Set(ST.doctors.map(d => d.k));
+        o.doctors.forEach(d => {
+          if (d && d.k && !have.has(d.k)) {
+            if (SPMAP[d.s]) d.s = SPMAP[d.s];
+            ST.doctors.push(d);
+            have.add(d.k);
+            changed = true;
+          } else if (d && d.k) {
+            const cur = ST.doctors.find(x => x.k === d.k);
+            if (cur && !cur.fl && !cur.nt && (d.fl || d.nt)) {
+              if (d.fl) cur.fl = d.fl;
+              if (d.nt) cur.nt = d.nt;
+              changed = true;
+            }
+          }
+        });
+      }
+      if (o.visits) {
+        const idx = {};
+        allV().forEach(v => { idx[v.k + '|' + v.d] = v; });
+        Object.values(o.visits).flat().forEach(v => {
+          if (!v || !v.k || !v.d) return;
+          const vid = v.k + '|' + v.d, cur = idx[vid], m = v.d.slice(0, 7);
+          if (cur) {
+            if (v.p && v.p.length) {
+              const s = new Set([...(cur.p || []), ...v.p]), n = PRODS.filter(x => s.has(x));
+              if (n.length !== (cur.p || []).length) { cur.p = n; changed = true; }
+            }
+            if (v.x && !cur.x) { cur.x = v.x; changed = true; }
+          } else {
+            (ST.visits[m] = ST.visits[m] || []).push(v);
+            idx[vid] = v;
+            changed = true;
+          }
+        });
+      }
+      if (o.regs) {
+        const hz = new Set(ST.regs.map(x => x.z));
+        o.regs.forEach(x => { if (x && x.z && x.r && !hz.has(x.z)) { ST.regs.push(x); hz.add(x.z); changed = true; } });
+      }
+      if (o.evs) {
+        const ek = e => e.d + '|' + e.t + '|' + (e.x || ''), he = new Set(ST.evs.map(ek));
+        o.evs.forEach(e => { if (e && e.d && e.t && !he.has(ek(e))) { ST.evs.push(e); he.add(ek(e)); changed = true; } });
+      }
+      if (o.ign) {
+        const hi = new Set(ST.ign);
+        o.ign.forEach(p => { if (typeof p === 'string' && !hi.has(p)) { ST.ign.push(p); hi.add(p); changed = true; } });
+      }
+      if (o.fu) {
+        const hf = new Set(ST.fu.map(e => e.id));
+        o.fu.forEach(e => { if (e && e.id && !hf.has(e.id)) { ST.fu.push(e); hf.add(e.id); changed = true; } });
+      }
+
+      if (changed) {
+        try { localStorage.setItem('dm_' + id, JSON.stringify(docList(id))); } catch (e) {}
+      }
+      return changed;
+    }
+
+    async function resetToDefaultCloud() {
+      try {
+        localStorage.removeItem('visites_fb_cfg');
+        localStorage.setItem('visites_fb_code', 'default');
+      } catch (e) {}
+      toast('☁️ Réinitialisation vers suivi-visites (default)…');
+      await initCloudSync(true);
+    }
+
+    async function initCloudSync(forcePushAll = false) {
+      const firebaseConfig = getFbCfg();
+      if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+        fbState = 'off';
+        setStatus('Mode local');
+        return;
+      }
+
+      try {
+        fbState = 'connecting';
+        setStatus('Connexion…');
+        if (tab === 'imp' && !isTypingInForm()) render();
+
+        if (typeof window.firebase === 'undefined') {
+          throw new Error('Firebase SDK indisponible');
+        }
+
+        if (unsubCloud) {
+          try { unsubCloud(); } catch (e) {}
+          unsubCloud = null;
+        }
+
+        const appName = 'visites_app_' + firebaseConfig.projectId;
+        const existing = window.firebase.apps.find(a => a.name === appName);
+        if (existing) {
+          await existing.delete().catch(() => {});
+        }
+
+        fbApp = window.firebase.initializeApp(firebaseConfig, appName);
+        fbAuth = fbApp.auth();
+        db = fbApp.firestore();
+
+        // 1. Authentification anonyme préalable obligatoire avant toute requête Firestore
+        if (!fbAuth.currentUser) {
+          await fbAuth.signInAnonymously();
+        }
+        const user = fbAuth.currentUser;
+        if (!user) throw new Error('Authentification Firebase échouée');
+
+        const spaceCode = getFbCode();
+        const colRef = db.collection('visites_spaces').doc(spaceCode).collection('docs');
+
+        // 2. Fusion bidirectionnelle initiale sans perte : importe le cloud sans écraser le local
+        const snap = await colRef.get();
+        snap.docs.forEach(d => {
+          const list = (d.data() || {}).list;
+          mergeRemoteDocIntoLocal(d.id, list);
+        });
+        postIngestCleanup();
+
+        // 3. Planifie l'envoi des collections locales fusionnées vers Firestore
+        const allIds = new Set(['doctors', 'ign', 'regs', 'events', 'fuel', ...Object.keys(ST.visits).map(m => 'v-' + m)]);
+        allIds.forEach(id => {
+          if (forcePushAll || docList(id).length > 0 || snap.docs.some(d => d.id === id)) {
+            dirty.add(id);
+          }
+        });
+
+        fbState = 'on';
+        offline = false;
+        setStatus('Synchronisé');
+        if (!isTypingInForm()) render();
+        if (dirty.size || pendIds().length) await flush();
+
+        // 4. Écoute temps réel onSnapshot des modifications venant d'un autre appareil
+        unsubCloud = colRef.onSnapshot(
+          (liveSnap) => {
+            let changed = false;
+            liveSnap.docChanges().forEach(chg => {
+              const data = chg.doc.data() || {};
+              if (data.clientId === CLIENT_ID) return;
+              if (chg.type === 'added' || chg.type === 'modified') {
+                if (!dirty.has(chg.doc.id) && !pendIds().includes(chg.doc.id) && Array.isArray(data.list)) {
+                  ingest(chg.doc.id, data.list);
+                  try { localStorage.setItem('dm_' + chg.doc.id, JSON.stringify(data.list)); } catch (e) {}
+                  changed = true;
+                }
+              }
+            });
+            if (changed) {
+              postIngestCleanup();
+              if (!isTypingInForm()) render();
+              toast('☁️ Mise à jour reçue');
+            }
+            offline = false;
+            fbState = 'on';
+            if (!dirty.size && !busy) {
+              setStatus(flash || 'Synchronisé');
+              flash = '';
+            }
+          },
+          (err) => {
+            offline = true;
+            fbState = 'err';
+            setStatus(navigator.onLine === false ? 'Hors réseau' : 'Erreur synchro');
+            if (tab === 'imp' && !isTypingInForm()) render();
+          }
+        );
+      } catch (e) {
+        fbState = 'err';
+        setStatus(navigator.onLine === false ? 'Hors réseau' : 'Erreur synchro');
+        if (tab === 'imp' && !isTypingInForm()) render();
+      }
+    }
+
+    // --- Fonctions Métier & Helpers d'affichage ---
+    const allV = () => Object.values(ST.visits).flat();
+    function lastMap() {
+      const m = {};
+      for (const v of allV()) if (!m[v.k] || v.d > m[v.k]) m[v.k] = v.d;
+      return m;
+    }
+    const visOn = d => (ST.visits[d.slice(0, 7)] || []).filter(v => v.d === d).sort((a, b) => (a.t || 0) - (b.t || 0));
+    const sectors = () => [...new Set(ST.doctors.map(d => d.z).filter(Boolean))].sort();
+    const dmap = () => Object.fromEntries(ST.doctors.map(d => [d.k, d]));
+    const catI = s => s === 'Pharmacie' ? 1 : s === 'Grossiste' ? 2 : 0;
+    const sp_ = d => `<span style="color:${CCOL[catI(d.s)]};font-weight:700">${esc(d.s)}</span>`;
+    const bl = s => `border-left:4px solid ${CCOL[catI(s)]};padding-left:10px`;
+    const FI = k => `data-a="fi" data-k="${esc(k)}" style="cursor:pointer;flex:1;min-width:0"`;
+    const medT = n => n + ' médecin' + (n > 1 ? 's' : '');
+    const nMed = a => a.filter(d => catI(d.s) === 0).length;
+    const hasInfo = d => !!((d.fl && d.fl.length) || d.nt);
+
+    function ago(L, k) {
+      if (!L[k]) return 'jamais vu';
+      const n = dayDiff(today(), L[k]);
+      return n === 0 ? 'vu aujourd’hui' : 'vu il y a ' + n + ' j';
+    }
+
+    function row(d, L, btn, extra) {
+      return `<div class="row" style="${bl(d.s)}"><div ${FI(d.k)}><b>${esc(d.n)}</b>${hasInfo(d) ? ' <span title="Information importante">⚠️</span>' : ''}<small>${sp_(d)}${d.z ? ' · ' + esc(d.z) : ''} · ${ago(L, d.k)}</small>${extra || ''}</div>${btn}</div>`;
+    }
+
+    // --- Gestion Régions ---
+    const regOf = z => {
+      const r = ST.regs.find(x => x.z === z);
+      return r ? r.r : '';
+    };
+
+    function renReg(a, b) {
+      if (a === b) return;
+      const had = ST.regs.some(x => x.z === a);
+      if (!had) return;
+      const keep = ST.regs.some(x => x.z === b);
+      ST.regs = ST.regs.filter(x => x.z !== a || !keep).map(x => x.z === a ? { z: b, r: x.r } : x);
+      save('regs');
+    }
+
+    function setReg(z, r) {
+      r = r.trim();
+      ST.regs = ST.regs.filter(x => x.z !== z);
+      if (r) ST.regs.push({ z, r });
+      cg = null;
+      jg = null;
+      flash = r ? z + ' → ' + r : z + ' : région retirée';
+      save('regs');
+    }
+
+    function renameRegion() {
+      const a = $('#rra').value, b = $('#rrb').value.trim();
+      if (!a || !b) return;
+      ST.regs.forEach(x => { if (x.r === a) x.r = b; });
+      cg = null;
+      jg = null;
+      flash = 'Région renommée en « ' + b + ' »';
+      save('regs');
+      render();
+    }
+
+    function viewRegs() {
+      const rs = [...new Set(ST.regs.map(x => x.r))].sort();
+      const hd = `<button class="b s" data-a="ro" style="width:100%;margin-bottom:10px">📍 Organiser en régions ${rgOpen ? '▾' : '▸'}</button>`;
+      if (!rgOpen) return hd;
+      return hd + `<div class="card">
+        <p class="mu" style="font-size:13px;margin:0 0 8px">Indiquez la région de chaque secteur (ex. Manar et Manar 2 → Tunis). Les contacts sont alors classés Région › Secteur.</p>
+        <datalist id="rl">${rs.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
+        ${sectors().map(s => `<div class="row"><div><b>${esc(s)}</b><small>${ST.doctors.filter(d => d.z === s).length} contacts</small></div><input data-a="rg" data-k="${esc(s)}" list="rl" placeholder="Région" value="${esc(regOf(s))}" style="width:46%"></div>`).join('')}
+        <div class="g" style="margin-top:10px">
+          <select id="rra"><option value="">Région à renommer…</option>${rs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select>
+          <input id="rrb" placeholder="Nouveau nom">
+        </div>
+        <button class="b" data-a="rr" style="width:100%">Renommer la région</button>
+      </div>`;
+    }
+
+    function regFolders(L, act) {
+      const vd = new Set(visOn(date).map(v => v.k)), g = {};
+      ST.doctors.forEach(d => {
+        const z = d.z || '__none', r = (z === '__none' ? '' : regOf(z)) || '__none';
+        const o = g[r] = g[r] || { a: [], s: new Set(), n: 0 };
+        o.a.push(d);
+        o.s.add(z);
+        if (act === 'jrfo' && vd.has(d.k) && catI(d.s) === 0) o.n++;
+      });
+      const lv = a => a.reduce((m, d) => L[d.k] && L[d.k] > m ? L[d.k] : m, '');
+      const e = Object.entries(g).sort((a, b) => (a[0] === '__none') - (b[0] === '__none') || a[0].localeCompare(b[0]));
+      return `<div class="card">${e.map(([r, o]) => `<div class="row" data-a="${act}" data-k="${esc(r)}" style="cursor:pointer"><div><b>📍 ${esc(r === '__none' ? 'Sans région' : r)}</b><small>${o.s.size} secteur(s) · ${medT(nMed(o.a))}${o.n ? ' · ' + o.n + ' vu(s) ce jour' : ''} · dernière visite : ${fd(lv(o.a))}</small></div><span class="mu" style="font-size:18px">›</span></div>`).join('')}</div>`;
+    }
+
+    function grpReg(items) {
+      if (!ST.regs.length) return items.map(i => i.h).join('');
+      const g = {}, ord = [];
+      items.forEach(i => {
+        const r = (i.z === 'Sans secteur' ? '' : regOf(i.z)) || '__none';
+        if (!g[r]) { g[r] = []; ord.push(r); }
+        g[r].push(i);
+      });
+      ord.sort((a, b) => (a === '__none') - (b === '__none'));
+      return ord.map(r => `<details class="card"><summary><b>📍 ${esc(r === '__none' ? 'Sans région' : r)}</b> <span class="mu">· ${g[r].length} secteur(s)</span></summary>${g[r].map(i => i.h).join('')}</details>`).join('');
+    }
+
+    // --- Onglet Saisie (Jour) ---
+    function prodBox(v) {
+      return `<div style="margin-top:4px">${PRODS.map(p => `<label class="pc"><input type="checkbox" data-a="pr" data-k="${esc(v.k)}" data-p="${p}" ${(v.p || []).includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div>`;
+    }
+
+    function setProd(k, p, on) {
+      const m = date.slice(0, 7), v = (ST.visits[m] || []).find(v => v.k === k && v.d === date);
+      if (!v) return;
+      const s = new Set(v.p || []);
+      on ? s.add(p) : s.delete(p);
+      v.p = PRODS.filter(x => s.has(x));
+      save('v-' + m);
+    }
+
+    function seenRow(d, v, L) {
+      if (v.k !== ed) {
+        return row(
+          d,
+          L,
+          `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="b s" data-a="ed" data-k="${esc(d.k)}">Modifier</button><button class="b s" data-a="ov" data-k="${esc(d.k)}">Produits</button><button class="b s" data-a="tg" data-k="${esc(d.k)}">Retirer</button></div>`,
+          (v.t ? `<small>🕒 ${hhmm(v.t)}</small>` : '') +
+          (v.p && v.p.length ? `<small style="color:var(--gem-violet);font-weight:600">✦ ${esc(v.p.join(', '))}</small>` : '') +
+          (v.x ? `<small>${esc(v.x)}</small>` : '')
+        );
+      }
+      return `<div class="row" id="vform" style="display:block;${bl(d.s)}">
+        <b>${esc(d.n)}</b>
+        <small>${sp_(d)}${d.z ? ' · ' + esc(d.z) : ''}</small>
+        ${prodBox(v)}
+        <input class="note" placeholder="Note (suite à donner…)" value="${esc(v.x || '')}" data-a="nt" data-k="${esc(d.k)}">
+        <div class="g" style="margin:10px 0 0">
+          <button class="b" data-a="ok">Valider</button>
+          <button class="b s" data-a="no">Annuler</button>
+        </div>
+      </div>`;
+    }
+
+    function cancelEd() {
+      const m = date.slice(0, 7), L = ST.visits[m] || [], i = L.findIndex(v => v.k === ed && v.d === date);
+      if (i >= 0) {
+        if (edNew) L.splice(i, 1);
+        else if (edSnap) {
+          if (edSnap.p && edSnap.p.length) L[i].p = edSnap.p; else delete L[i].p;
+          if (edSnap.x) L[i].x = edSnap.x; else delete L[i].x;
+        }
+        save('v-' + m);
+      }
+      ed = null;
+      edNew = false;
+      edSnap = null;
+      toast('Annulé');
+      render();
+    }
+
+    function toggle(k) {
+      const m = date.slice(0, 7), L = ST.visits[m] = ST.visits[m] || [];
+      const i = L.findIndex(v => v.k === k && v.d === date);
+      if (i >= 0) {
+        L.splice(i, 1);
+        if (ed === k) ed = null;
+      } else {
+        L.push({ k, d: date, t: Date.now() });
+        ed = k;
+        edNew = true;
+        edSnap = null;
+      }
+      save('v-' + m);
+      render();
+      if (ed === k) {
+        const f = document.getElementById('vform');
+        if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    function setNote(k, x) {
+      const m = date.slice(0, 7), v = (ST.visits[m] || []).find(v => v.k === k && v.d === date);
+      if (v) {
+        v.x = x;
+        save('v-' + m);
+      }
+    }
+
+    const match = d => !q || norm(d.n + ' ' + (d.z || '') + ' ' + d.s).includes(norm(q));
+
+    function sortFn(L) {
+      const nm = (a, b) => a.n.localeCompare(b.n), lv = a => L[a.k] || '';
+      return so === 'new' ? (a, b) => lv(b).localeCompare(lv(a)) || nm(a, b)
+        : so === 'sec' ? (a, b) => (a.z || '~').localeCompare(b.z || '~') || lv(a).localeCompare(lv(b))
+        : so === 'nom' ? nm
+        : (a, b) => lv(a).localeCompare(lv(b)) || nm(a, b);
+    }
+
+    function jFolders(L, vk) {
+      if (ST.regs.length && jg === null) return regFolders(L, 'jrfo');
+      const g = {};
+      ST.doctors.forEach(d => {
+        const z = d.z || '__none';
+        if (ST.regs.length && (z === '__none' ? '__none' : (regOf(z) || '__none')) !== jg) return;
+        const o = g[z] = g[z] || { a: [], n: 0 };
+        o.a.push(d);
+        if (vk.has(d.k) && catI(d.s) === 0) o.n++;
+      });
+      const lv = a => a.reduce((m, d) => L[d.k] && L[d.k] > m ? L[d.k] : m, '');
+      const e = Object.entries(g).sort((a, b) => (a[0] === '__none') - (b[0] === '__none') || (so === 'new' ? lv(b[1].a).localeCompare(lv(a[1].a)) : so === 'old' ? lv(a[1].a).localeCompare(lv(b[1].a)) : 0) || a[0].localeCompare(b[0]));
+      return (ST.regs.length ? `<button class="b s" data-a="jrbk" style="width:100%;margin-bottom:8px">‹ Toutes les régions · <b>${esc(jg === '__none' ? 'Sans région' : jg)}</b></button>` : '') +
+        `<div class="card">${e.map(([z, o]) => `<div class="row" data-a="jf" data-k="${esc(z)}" style="cursor:pointer"><div><b>📁 ${esc(z === '__none' ? 'Sans secteur' : z)}</b><small>${medT(nMed(o.a))}${o.n ? ' · ' + o.n + ' vu(s) ce jour' : ''} · dernière visite : ${fd(lv(o.a))}</small></div><span class="mu" style="font-size:18px">›</span></div>`).join('') || '<span class="mu">Aucun contact : utilisez l’onglet Import ou Contacts.</span>'}</div>`;
+    }
+
+    function listJour() {
+      const L = lastMap(), dm = dmap(), vs = visOn(date), vk = new Set(vs.map(v => v.k));
+      const seen = vs.map(v => {
+        const d = dm[v.k];
+        return d ? (d.k === editK ? editRow(d) : seenRow(d, v, L)) : '';
+      }).join('');
+      const cand = ST.doctors.filter(d => !vk.has(d.k) && (q || (d.z || '__none') === sec) && match(d)).sort(sortFn(L));
+      const op = vjOpen || ed !== null, cc = [0, 0, 0];
+      vs.forEach(v => { const d = dm[v.k]; if (d) cc[catI(d.s)]++; });
+      const cnt = vs.length
+        ? `<span style="color:${CCOL[0]}">Médecins ${cc[0]}</span> · <span style="color:${CCOL[1]}">Pharmacies ${cc[1]}</span> · <span style="color:${CCOL[2]}">Grossistes ${cc[2]}</span>`
+        : 'aucune visite';
+
+      return `<h2 data-a="vj" style="cursor:pointer"><span>${op ? '▾' : '▸'} Vus ce jour</span> <span style="text-transform:none;letter-spacing:0;font-weight:600">${cnt}</span></h2>
+        ${op ? `<div class="card gem-hero">${seen || '<span class="mu">Aucune visite saisie pour cette date.</span>'}</div>` : ''}
+        <h2><span>À ajouter</span></h2>
+        ${!q && !sec ? jFolders(L, vk) : (!q ? `<button class="b s" data-a="jb" style="width:100%;margin-bottom:8px">‹ Tous les secteurs · <b>${esc(sec === '__none' ? 'Sans secteur' : sec)}</b> (${cand.length})</button>` : '') +
+        `<div class="card">${cand.slice(0, 200).map(d => d.k === editK ? editRow(d) : row(d, L, `<div style="display:flex;gap:6px"><button class="b s" data-a="ed" data-k="${esc(d.k)}">Modifier</button><button class="b" data-a="tg" data-k="${esc(d.k)}">Vu</button></div>`)).join('') || '<span class="mu">Aucun résultat.</span>'}</div>`}`;
+    }
+
+    function viewJour() {
+      return `<div class="g" style="margin-bottom:8px">
+          <input type="date" id="dt" value="${date}">
+          <select id="sr">
+            <option value="old" ${so === 'old' ? 'selected' : ''}>Tri : moins récents</option>
+            <option value="new" ${so === 'new' ? 'selected' : ''}>Tri : plus récents</option>
+            <option value="nom" ${so === 'nom' ? 'selected' : ''}>Tri : nom (A → Z)</option>
+          </select>
+        </div>
+        <input id="q" placeholder="✦ Rechercher un médecin, une pharmacie ou un secteur…" value="${esc(q)}">
+        <div id="lj">${listJour()}</div>`;
+    }
+
+    // --- Onglet Contacts, Doublons & Fiche Contact ---
+    function cSort(L) {
+      const nm = (a, b) => a.n.localeCompare(b.n), lv = a => L[a.k] || '';
+      return cso === 'new' ? (a, b) => lv(b).localeCompare(lv(a)) || nm(a, b)
+        : cso === 'old' ? (a, b) => lv(a).localeCompare(lv(b)) || nm(a, b)
+        : nm;
+    }
+
+    function folders(L) {
+      if (ST.regs.length && cg === null) return regFolders(L, 'rfo');
+      const g = {};
+      ST.doctors.forEach(d => {
+        const z = d.z || '__none';
+        if (ST.regs.length && (z === '__none' ? '__none' : (regOf(z) || '__none')) !== cg) return;
+        (g[z] = g[z] || []).push(d);
+      });
+      const lv = a => a.reduce((m, d) => L[d.k] && L[d.k] > m ? L[d.k] : m, '');
+      const e = Object.entries(g).sort((a, b) => (a[0] === '__none') - (b[0] === '__none') || (cso === 'new' ? lv(b[1]).localeCompare(lv(a[1])) : cso === 'old' ? lv(a[1]).localeCompare(lv(b[1])) : 0) || a[0].localeCompare(b[0]));
+      return (ST.regs.length ? `<button class="b s" data-a="rbk" style="width:100%;margin-bottom:8px">‹ Toutes les régions · <b>${esc(cg === '__none' ? 'Sans région' : cg)}</b></button>` : '') +
+        `<div class="card">${e.map(([z, a]) => `<div class="row" data-a="fo" data-k="${esc(z)}" style="cursor:pointer"><div><b>📁 ${esc(z === '__none' ? 'Sans secteur' : z)}</b><small>${medT(nMed(a))} · dernière visite : ${fd(lv(a))}</small></div><span class="mu" style="font-size:18px">›</span></div>`).join('') || '<span class="mu">Liste vide : utilisez l’onglet Import ou le formulaire ci-dessus.</span>'}</div>`;
+    }
+
+    function listDocs() {
+      const L = lastMap();
+      if (!dq && cs === null) return folders(L);
+      const r = ST.doctors.filter(d => dq ? norm(d.n + ' ' + (d.z || '') + ' ' + d.s).includes(norm(dq)) : (d.z || '__none') === cs).sort(cSort(L));
+      return `${!dq ? `<button class="b s" data-a="bk" style="width:100%;margin-bottom:8px">‹ Tous les secteurs · <b>${esc(cs === '__none' ? 'Sans secteur' : cs)}</b> (${r.length})</button>` : ''}
+        <div class="card">${r.slice(0, 200).map(d => d.k === editK ? editRow(d) : row(d, L, `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="b s" data-a="ho" data-k="${esc(d.k)}">Historique</button><button class="b s" data-a="ed" data-k="${esc(d.k)}">Modifier</button><button class="b s" data-a="del" data-k="${esc(d.k)}">${delK === d.k ? 'Sûr ?' : 'Suppr.'}</button></div>`)).join('') || '<span class="mu">Aucun contact trouvé.</span>'}</div>
+        ${r.length > 200 ? `<p class="mu">${r.length - 200} autres : affinez la recherche.</p>` : ''}`;
+    }
+
+    const STOP = new Set(['ben', 'bent', 'ep', 'el', 'al', 'de']);
+    const ALI = { med: 'mohamed', mohammed: 'mohamed', mohamad: 'mohamed', mhd: 'mohamed' };
+
+    function lev(a, b) {
+      const m = a.length, n = b.length;
+      let p = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const c = [i];
+        for (let j = 1; j <= n; j++) {
+          c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        p = c;
+      }
+      return p[n];
+    }
+
+    const tokEq = (a, b) => {
+      if (a === b) return true;
+      const m = Math.min(a.length, b.length);
+      return m >= 4 && lev(a, b) <= (m >= 9 ? 2 : 1);
+    };
+
+    const toks = n => norm(n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(t => t && !STOP.has(t)).map(t => ALI[t] || t);
+
+    function sim(A, B) {
+      const [s, l] = A.length <= B.length ? [A, B] : [B, A];
+      if (!s.length || (s.length < 2 && l.length > 1)) return false;
+      const used = new Set();
+      let mt = 0;
+      for (const t of s) {
+        const j = l.findIndex((u, i) => !used.has(i) && tokEq(t, u));
+        if (j >= 0) {
+          used.add(j);
+          mt++;
+        }
+      }
+      return mt === s.length && l.length - mt <= 1 && (mt >= 2 || l.length === 1);
+    }
+
+    function dupPairs() {
+      const g = {}, out = [], ign = new Set(ST.ign);
+      ST.doctors.forEach(d => {
+        if (d.z) (g[d.z] = g[d.z] || []).push({ d, t: toks(d.n) });
+      });
+      for (const z in g) {
+        const a = g[z];
+        for (let i = 0; i < a.length; i++) {
+          for (let j = i + 1; j < a.length; j++) {
+            if (sim(a[i].t, a[j].t)) {
+              const k = [a[i].d.k, a[j].d.k].sort().join('|');
+              if (!ign.has(k)) out.push([a[i].d, a[j].d, k]);
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    function mergeC(kk, dk) {
+      if (!kk || !dk || kk === dk) return;
+      const tm = new Set();
+      for (const m in ST.visits) {
+        let ch = false;
+        ST.visits[m].forEach(v => { if (v.k === dk) { v.k = kk; ch = true; } });
+        if (ch) {
+          const sn = new Set();
+          ST.visits[m] = ST.visits[m].filter(v => {
+            const i = v.k + '|' + v.d;
+            if (sn.has(i)) return false;
+            sn.add(i);
+            return true;
+          });
+          tm.add(m);
+        }
+      }
+      tm.forEach(m => save('v-' + m));
+      ST.doctors = ST.doctors.filter(x => x.k !== dk);
+      save('doctors');
+      flash = 'Contacts fusionnés';
+    }
+
+    function viewDup() {
+      const L = lastMap(), C = {};
+      allV().forEach(v => { C[v.k] = (C[v.k] || 0) + 1; });
+      const r = dupPairs();
+      const card = (d, o) => `<div><b>${esc(d.n)}</b><small class="mu" style="display:block">${esc(d.s)} · ${C[d.k] || 0} visite(s) · ${ago(L, d.k)}</small><button class="b s" data-a="mg" data-k="${esc(d.k)}" data-j="${esc(o.k)}" style="margin-top:6px;width:100%">Garder celui-ci</button></div>`;
+      return `<div class="card gem-hero">
+        <div class="row"><b>Doublons possibles (${r.length})</b><button class="b s" data-a="dpx">Fermer</button></div>
+        ${r.slice(0, 30).map(([a, b, k]) => `<div style="padding:10px 0;border-top:1px solid var(--bd)"><small class="mu">Secteur : ${esc(a.z)}</small><div class="g" style="margin:6px 0">${card(a, b)}${card(b, a)}</div><button class="b s" data-a="ig" data-k="${esc(k)}" style="width:100%">Pas un doublon</button></div>`).join('') || '<p class="mu">Aucun doublon détecté.</p>'}
+        ${r.length > 30 ? `<p class="mu">${r.length - 30} autres : traitez d’abord ceux-ci.</p>` : ''}
+      </div>`;
+    }
+
+    // Historique & Fiche contact plein écran
+    function histOf(k) {
+      const r = [];
+      for (const m in ST.visits) {
+        ST.visits[m].forEach(v => { if (v.k === k) r.push(v); });
+      }
+      return r.sort((a, b) => b.d.localeCompare(a.d));
+    }
+
+    function changeDate(od, nd) {
+      if (!nd || nd === od) return;
+      const hs = histOf(hk), v = hs.find(x => x.d === od);
+      if (!v) return;
+      if (hs.some(x => x.d === nd)) {
+        setStatus('Une visite existe déjà à cette date');
+        render();
+        return;
+      }
+      const om = od.slice(0, 7), nm = nd.slice(0, 7);
+      if (om !== nm) {
+        ST.visits[om] = ST.visits[om].filter(x => x !== v);
+        (ST.visits[nm] = ST.visits[nm] || []).push(v);
+        save('v-' + om);
+      }
+      v.d = nd;
+      save('v-' + nm);
+      render();
+    }
+
+    function histProd(d, p, on) {
+      const v = histOf(hk).find(x => x.d === d);
+      if (!v) return;
+      const s = new Set(v.p || []);
+      on ? s.add(p) : s.delete(p);
+      if (s.size) v.p = PRODS.filter(x => s.has(x));
+      else delete v.p;
+      save('v-' + d.slice(0, 7));
+    }
+
+    function histNote(d, x) {
+      const v = histOf(hk).find(y => y.d === d);
+      if (!v) return;
+      if (x) v.x = x;
+      else delete v.x;
+      save('v-' + d.slice(0, 7));
+    }
+
+    function infoBlock(d) {
+      if (fie) {
+        return `<div class="card" style="border:2px solid #f59e0b">
+          <b>⚠️ Informations importantes</b>
+          ${FLAGS.map(f => `<label class="pc" style="display:flex;margin-top:8px"><input type="checkbox" data-a="ifl" data-f="${f[0]}" ${(d.fl || []).includes(f[0]) ? 'checked' : ''}> ${f[1]} ${f[2]}</label>`).join('')}
+          <textarea id="int" rows="2" placeholder="Autre précision (facultatif), ex. : mardi matin seulement" style="margin-top:8px">${esc(d.nt || '')}</textarea>
+          <div class="g" style="margin-top:8px">
+            <button class="b" data-a="iok">Enregistrer</button>
+            <button class="b s" data-a="ino">Annuler</button>
+          </div>
+          ${hasInfo(d) ? '<button class="b s" data-a="iclr" style="width:100%;margin-top:8px">Effacer les informations</button>' : ''}
+        </div>`;
+      }
+      if (hasInfo(d)) {
+        return `<div class="card" style="border:2px solid #f59e0b;background:rgba(245,158,11,.12)">
+          <div style="font-weight:700">⚠️ À savoir avant la visite</div>
+          ${(d.fl || []).map(f => { const x = FLAGS.find(y => y[0] === f); return x ? `<div style="font-weight:600;margin-top:6px">${x[1]} ${x[2]}</div>` : ''; }).join('')}
+          ${d.nt ? `<div style="margin-top:6px">${esc(d.nt)}</div>` : ''}
+          <button class="b s" data-a="ie" style="margin-top:8px">Modifier</button>
+        </div>`;
+      }
+      return `<button class="b s" data-a="ie" style="width:100%;margin-bottom:10px">＋ Ajouter une information importante</button>`;
+    }
+
+    function histBody() {
+      const hs = hasc ? histOf(fk).reverse() : histOf(fk);
+      return `<button class="b s" data-a="hord" style="width:100%;margin-bottom:10px">↕ ${hasc ? 'Plus anciennes d’abord' : 'Plus récentes d’abord'} (touchez pour inverser)</button>
+        <div class="card"><b>Ajouter une visite passée</b><div class="g" style="margin:8px 0 0"><input type="date" id="hdn" value="${today()}"><button class="b" data-a="ha">Ajouter</button></div></div>
+        ${hs.map(v => `<div class="card"><div class="g" style="margin-bottom:6px"><input type="date" data-a="hd" data-i="${v.d}" value="${v.d}"><button class="b s" data-a="hx" data-k="${v.d}">${hdel === v.d ? 'Sûr ?' : 'Supprimer'}</button></div><div>${PRODS.map(p => `<label class="pc"><input type="checkbox" data-a="hp" data-d="${v.d}" data-p="${p}" ${(v.p || []).includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div><input class="note" data-a="hn" data-d="${v.d}" placeholder="Note" value="${esc(v.x || '')}"></div>`).join('') || '<p class="mu">Aucune visite enregistrée.</p>'}`;
+    }
+
+    function viewFiche() {
+      const d = ST.doctors.find(x => x.k === fk);
+      if (!d) { fk = null; hk = null; return ''; }
+      const hs = histOf(fk), t = today(), r = regOf(d.z || '');
+      const n = days => hs.filter(v => { const x = dayDiff(t, v.d); return x >= 0 && x < days; }).length;
+      const asc = hs.slice().reverse();
+      const gap = asc.length > 1 ? Math.round(dayDiff(asc[asc.length - 1].d, asc[0].d) / (asc.length - 1)) + ' j' : '—';
+      const pc = {};
+      hs.forEach(v => (v.p || []).forEach(p => { pc[p] = (pc[p] || 0) + 1; }));
+      const last = hs[0] ? hs[0].d : '', agoD = last ? dayDiff(t, last) : null;
+      const prods = Object.entries(pc).map(([p, c]) => esc(p) + ' ×' + c).join(' · ');
+
+      return `<div style="max-width:720px;margin:0 auto">
+        <div class="g"><button class="b s" data-a="fx">‹ Fermer</button><button class="b s" data-a="fe">${fed ? 'Annuler la modification' : 'Modifier le contact'}</button></div>
+        <div class="card gem-hero" style="${bl(d.s)}"><div style="font-size:19px;font-weight:800">${esc(d.n)}</div><div style="margin-top:4px">${sp_(d)}${d.z ? ' · ' + esc(d.z) : ' · sans secteur'}${r ? ' · 📍 ' + esc(r) : ''}</div></div>
+        ${infoBlock(d)}
+        ${fed ? `<div class="card">${editRow(d)}</div>` : ''}
+        <div class="card k">
+          <div><b>${hs.length}</b><small>visites au total</small></div>
+          <div><b>${n(30)}</b><small>sur 30 jours</small></div>
+          <div><b>${n(90)}</b><small>sur 3 mois</small></div>
+        </div>
+        <div class="card">
+          <div class="row"><span>Dernière visite</span><b class="${!last || agoD > 30 ? 'r' : ''}">${last ? fd(last) + ' (il y a ' + agoD + ' j)' : 'jamais vue'}</b></div>
+          <div class="row"><span>Première visite</span><b>${hs.length ? fd(hs[hs.length - 1].d) : '—'}</b></div>
+          <div class="row"><span>Intervalle moyen</span><b>${gap}</b></div>
+          <div class="row"><span>Produits présentés</span><b style="text-align:right;color:var(--gem-violet)">${prods || '—'}</b></div>
+        </div>
+        <h2><span>Historique des visites</span></h2>
+        ${histBody()}
+      </div>`;
+    }
+
+    function drawFiche() {
+      const el = $('#fiche');
+      if (!el) return;
+      if (!fk) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      el.style.display = 'block';
+      el.innerHTML = viewFiche();
+    }
+
+    function editRow(d) {
+      return `<div class="row" style="display:block">
+        <div class="g"><input id="en" value="${esc(d.n)}"><select id="es">${SPECS.map(s => `<option ${s === d.s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="g">
+          <input id="ez" list="zl" placeholder="Secteur" value="${esc(d.z || '')}">
+          <datalist id="zl">${sectors().map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+          <div style="display:flex;gap:6px"><button class="b" data-a="sv" data-k="${esc(d.k)}">Enregistrer</button><button class="b s" data-a="cx">Annuler</button></div>
+        </div>
+        <label class="mu" style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="ea" checked style="width:auto"> Si je change le secteur : l’appliquer à tous les contacts de « ${esc(d.z || '')} » (décocher pour ne déplacer que ce contact)</label>
+      </div>`;
+    }
+
+    function saveEdit(k) {
+      const n = $('#en').value.trim(), s = $('#es').value, z = $('#ez').value.trim();
+      if (n.length < 3) return;
+      const d = ST.doctors.find(x => x.k === k);
+      if (!d) return;
+      const nk = key(n), other = nk !== k && ST.doctors.find(x => x.k === nk);
+      if (nk !== k) {
+        const tm = new Set();
+        for (const m in ST.visits) {
+          let ch = false;
+          ST.visits[m].forEach(v => { if (v.k === k) { v.k = nk; ch = true; } });
+          if (ch) {
+            const sn = new Set();
+            ST.visits[m] = ST.visits[m].filter(v => {
+              const i = v.k + '|' + v.d;
+              if (sn.has(i)) return false;
+              sn.add(i);
+              return true;
+            });
+            tm.add(m);
+          }
+        }
+        tm.forEach(m => save('v-' + m));
+        if (other) ST.doctors = ST.doctors.filter(x => x.k !== k);
+        else d.k = nk;
+      }
+      const oz = d.z, all = $('#ea') && $('#ea').checked && oz && z && z !== oz;
+      if (!other) { d.n = n; d.s = s; d.z = z; }
+      let rn = 0;
+      if (all) {
+        ST.doctors.forEach(x => { if (x.z === oz) { x.z = z; rn++; } });
+        if (sec === oz) sec = z;
+        if (cs === oz) cs = z;
+        renReg(oz, z);
+      }
+      flash = other ? 'Fusionné avec « ' + other.n + ' »' : all ? (rn + 1) + ' contact(s) passé(s) en « ' + z + ' »' : 'Contact modifié';
+      if (fk === k) {
+        if (ST.doctors.some(x => x.k === nk)) { fk = nk; hk = nk; }
+        fed = false;
+      }
+      editK = null;
+      save('doctors');
+      render();
+    }
+
+    function renameSector() {
+      const a = $('#sa').value, b = $('#sb').value.trim();
+      if (!a || !b) return;
+      let c = 0;
+      ST.doctors.forEach(d => { if (d.z === a) { d.z = b; c++; } });
+      if (sec === a) sec = b;
+      if (cs === a) cs = b;
+      renReg(a, b);
+      flash = c ? c + ' contact(s) passé(s) en « ' + b + ' »' : 'Aucun contact trouvé pour ce secteur';
+      save('doctors');
+      render();
+    }
+
+    function viewDocs() {
+      return `<div class="card gem-hero">
+        <div class="g"><input id="an" placeholder="Nom du médecin ou pharmacie"><select id="as">${SPECS.map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div class="g" style="margin-bottom:0"><input id="az" list="zl2" placeholder="Secteur (ex. Bardo)"><datalist id="zl2">${sectors().map(s => `<option value="${esc(s)}">`).join('')}</datalist><button class="b" data-a="add">＋ Ajouter</button></div>
+      </div>
+      ${viewRegs()}
+      <div class="card">
+        <b>Renommer un secteur</b>
+        <div class="g" style="margin-top:8px">
+          <select id="sa"><option value="">Secteur à corriger…</option>${sectors().map(s => `<option value="${esc(s)}">${esc(s)} (${ST.doctors.filter(d => d.z === s).length})</option>`).join('')}</select>
+          <input id="sb" placeholder="Nouveau nom">
+        </div>
+        <button class="b s" data-a="rs" style="width:100%">Renommer pour tous les contacts</button>
+      </div>
+      <button class="b s" data-a="dp" style="width:100%;margin-bottom:10px">✦ Rechercher les doublons (même secteur)</button>
+      ${dp ? viewDup() : ''}
+      <select id="co" style="margin-bottom:8px">
+        <option value="nom" ${cso === 'nom' ? 'selected' : ''}>Tri : par nom (A → Z)</option>
+        <option value="new" ${cso === 'new' ? 'selected' : ''}>Tri : visités le plus récemment d’abord</option>
+        <option value="old" ${cso === 'old' ? 'selected' : ''}>Tri : visités le moins récemment d’abord</option>
+      </select>
+      <input id="dq" placeholder="✦ Rechercher dans les ${ST.doctors.length} contacts…" value="${esc(dq)}" style="margin-bottom:10px">
+      <div id="ld">${listDocs()}</div>`;
+    }
+
+    // --- Onglet Stats ---
+    function viewList() {
+      const L = lastMap(), C = {};
+      allV().forEach(v => { C[v.k] = (C[v.k] || 0) + 1; });
+      const line = (d, sub) => `<div class="row" style="${bl(d.s)}"><div ${FI(d.k)}><b>${esc(d.n)}</b><small>${sp_(d)}${sub ? ' · ' + esc(sub) : ''} · ${C[d.k] || 0} visite(s)</small></div><span class="${L[d.k] ? '' : 'w'}">${fd(L[d.k])}</span></div>`;
+      let h;
+      if (vm === 'nom') {
+        h = '<div class="card">' + [...ST.doctors].sort((a, b) => a.n.localeCompare(b.n)).map(d => line(d, d.z || 'Sans secteur')).join('') + '</div>';
+      } else {
+        const g = {};
+        ST.doctors.forEach(d => { const z = d.z || 'Sans secteur'; (g[z] = g[z] || []).push(d); });
+        const lv = a => a.reduce((m, d) => L[d.k] && L[d.k] > m ? L[d.k] : m, '');
+        h = grpReg(Object.entries(g).sort((a, b) => lv(b[1]).localeCompare(lv(a[1])) || a[0].localeCompare(b[0])).map(([z, a]) => {
+          a.sort((x, y) => (L[y.k] || '').localeCompare(L[x.k] || '') || x.n.localeCompare(y.n));
+          return { z, h: `<details class="card"><summary><b>${esc(z)}</b> <span class="mu">· ${medT(nMed(a))} · dernière visite : ${fd(lv(a))}</span></summary>${a.map(d => line(d, '')).join('')}</details>` };
+        }));
+      }
+      return `<h2 data-a="cl" style="cursor:pointer"><span>${cl ? '▸' : '▾'} Contacts (${ST.doctors.length})</span></h2>${cl ? '' : `<button class="b s" data-a="vw" style="width:100%;margin-bottom:8px">${vm === 'nom' ? 'Voir par secteur' : 'Voir la liste nominative'}</button>${h}`}`;
+    }
+
+    function weekDates(o) {
+      const t = new Date(today() + 'T00:00:00Z'), dw = (t.getUTCDay() + 6) % 7;
+      return [0, 1, 2, 3, 4].map(i => new Date(t.getTime() + (o * 7 - dw + i) * 864e5).toISOString().slice(0, 10));
+    }
+
+    const evIcon = t => (EVT.find(x => x[0] === t) || [0, '📌'])[1];
+    const evOff = t => !!(EVT.find(x => x[0] === t) || [0, 0, 0])[2];
+
+    function evChips(d) {
+      return ST.evs.filter(e => e.d === d).map(e => `<small title="${esc(e.t + (e.x ? ' : ' + e.x : ''))}" style="display:block;line-height:1.15;margin-top:2px;word-break:break-word">${evIcon(e.t)} ${esc(e.x || e.t)}${e.h ? ' (' + (e.h === 'm' ? 'matin' : 'ap.-midi') + ')' : ''}</small>`).join('');
+    }
+
+    function weekNote(ds, rows) {
+      const nw = ds.reduce((sm, d) => sm + Math.min(1, ST.evs.filter(e => e.d === d && evOff(e.t)).reduce((a, e) => a + (e.h ? 0.5 : 1), 0)), 0);
+      const wk = 5 - nw, tv = rows.reduce((a, r) => a + r[0] + r[1] + r[2], 0);
+      return `<p class="mu" style="margin:0 0 8px;font-size:13px;text-align:center">Jours travaillés : <b>${String(wk).replace('.', ',')}/5</b>${wk ? ` · moyenne <b>${(tv / wk).toFixed(1).replace('.', ',')}</b> visite(s) par jour travaillé` : ''}</p>`;
+    }
+
+    function evBox(d) {
+      const L = ST.evs.map((e, i) => ({ e, i })).filter(o => o.e.d === d);
+      return `<h2><span>Événements du jour</span></h2>
+        <div class="card">
+          ${L.map(({ e, i }) => `<div class="row"><div><b>${evIcon(e.t)} ${esc(e.t)}${e.h ? ' · ' + (e.h === 'm' ? 'Matin' : 'Après-midi') : ''}</b>${e.x ? `<small>${esc(e.x)}</small>` : ''}${evOff(e.t) ? `<small>${e.h ? 'Demi-journée non travaillée (compte pour 0,5 jour)' : 'Jour non travaillé (exclu de la moyenne)'}</small>` : ''}</div><button class="b s" data-a="evd" data-k="${i}">Suppr.</button></div>`).join('') || '<span class="mu">Aucun événement.</span>'}
+          <div class="g" style="margin-top:8px">
+            <select id="evt">${EVT.map(x => `<option>${x[0]}</option>`).join('')}</select>
+            <select id="evh"><option value="">Journée entière</option><option value="m">Matin</option><option value="a">Après-midi</option></select>
+          </div>
+          <input id="evx" placeholder="Détail (facultatif)" style="margin-bottom:8px">
+          <button class="b" data-a="eva" data-k="${d}" style="width:100%">Ajouter l’événement</button>
+        </div>`;
+    }
+
+    function dayReport(d) {
+      const dm = dmap(), NM = ['Médecins', 'Pharmacies', 'Grossistes'], g = [[], [], []], cat = catI;
+      visOn(d).forEach(v => { const c = dm[v.k]; if (c) g[cat(c.s)].push({ c, x: v.x, p: v.p, t: v.t }); });
+      const J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][new Date(d + 'T00:00:00Z').getUTCDay()];
+      const n = g[0].length + g[1].length + g[2].length;
+      return `${evBox(d)}<h2><span>Rapport du ${J} ${fd(d)} (${n})</span></h2><div class="card">${n ? g.map((a, i) => a.length ? `<div style="font-size:12px;margin:8px 0 2px;font-weight:700;color:${CCOL[i]}">${NM[i]} (${a.length})</div>` + a.sort((p, q) => (p.t || 0) - (q.t || 0)).map(({ c, x, p, t }) => `<div class="row" style="${bl(c.s)}"><div ${FI(c.k)}><b>${esc(c.n)}</b><small>${t ? '🕒 ' + hhmm(t) + ' · ' : ''}${sp_(c)}${c.z ? ' · ' + esc(c.z) : ''}${p && p.length ? ' · ' + esc(p.join(', ')) : ''}${x ? ' · ' + esc(x) : ''}</small></div></div>`).join('') : '').join('') : '<span class="mu">Aucune visite ce jour.</span>'}</div>`;
+    }
+
+    function viewWeek() {
+      const FR = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'], COL = CCOL, NM = ['Médecins', 'Pharmacies', 'Grossistes'];
+      const cat = catI, ds = weekDates(wo), sp = Object.fromEntries(ST.doctors.map(d => [d.k, d.s])), V = allV();
+      const rows = ds.map(d => { const c = [0, 0, 0]; V.forEach(v => { if (v.d === d) c[cat(sp[v.k])]++; }); return c; });
+      const tot = [0, 1, 2].map(i => rows.reduce((a, r) => a + r[i], 0)), mx = Math.max(1, ...rows.map(r => r[0] + r[1] + r[2])), f = d => d.slice(8) + '/' + d.slice(5, 7);
+      const dmp = Object.fromEntries(ST.doctors.map(x => [x.k, x])), msec = ds.map(d => {
+        const c = {};
+        V.forEach(v => { if (v.d === d) { const z = (dmp[v.k] && dmp[v.k].z) || 'Sans secteur'; c[z] = (c[z] || 0) + 1; } });
+        let b = '', n = 0;
+        for (const k in c) if (c[k] > n || (c[k] === n && k < b)) { b = k; n = c[k]; }
+        return b ? { z: b, n } : null;
+      });
+      const bars = rows.map((r, i) => `<div data-a="wd" data-k="${ds[i]}" style="flex:1;text-align:center;cursor:pointer;padding:4px;border-radius:14px;transition:all .18s;${wd === ds[i] ? 'outline:2px solid var(--gem-violet);background:var(--gem-grad-soft)' : ''}"><div class="wb">${[0, 1, 2].map(j => r[j] ? `<div style="height:${Math.round(r[j] / mx * 100)}%;background:${COL[j]}"><span>${r[j]}</span></div>` : '').join('')}</div><small style="margin-top:4px">${FR[i]} ${f(ds[i])}</small><small><b>${r[0] + r[1] + r[2]}</b></small>${msec[i] ? `<small title="${msec[i].n} visite(s)" style="color:var(--tx);font-weight:600;line-height:1.15;word-break:break-word;margin-top:2px">${esc(msec[i].z)}</small>` : '<small>—</small>'}${evChips(ds[i])}</div>`).join('');
+
+      return `<h2><span>Rapport de la semaine</span></h2><div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <button class="b s" data-a="wp">‹</button>
+          <div style="text-align:center"><b>Semaine du ${fd(ds[0])} au ${fd(ds[4])}</b><small class="mu" style="display:block">${wo === 0 ? 'Cette semaine' : wo === -1 ? 'Semaine dernière' : 'Il y a ' + (-wo) + ' semaines'}</small></div>
+          <button class="b s" data-a="wn" ${wo >= 0 ? 'disabled style="opacity:.4"' : ''}>›</button>
+        </div>
+        <div class="k" style="margin:12px 0">${tot.map((n, i) => `<div><b style="background:none;-webkit-text-fill-color:${COL[i]};color:${COL[i]}">${n}</b><small>${NM[i]}</small></div>`).join('')}</div>
+        ${weekNote(ds, rows)}
+        <div class="wbars">${bars}</div>
+        <small class="mu" style="display:block;margin-top:8px">Touchez un jour pour voir le rapport nominatif et ajouter un événement (férié, réunion…).</small>
+      </div>${wd && ds.includes(wd) ? dayReport(wd) : ''}`;
+    }
+
+    function viewRevoir() {
+      const hd = `<h2 data-a="cr" style="cursor:pointer"><span>${cr ? '▸' : '▾'} Analyse : fréquence et couverture</span></h2>`;
+      if (cr) return hd;
+      const t = today(), P = aper, L = lastMap(), cnt = {};
+      allV().forEach(v => { const x = dayDiff(t, v.d); if (x >= 0 && x < P) cnt[v.k] = (cnt[v.k] || 0) + 1; });
+      const old = d => !d || dayDiff(t, d) > 30, fm = n => n.toFixed(1).replace('.', ',');
+      const st = a => {
+        const md = a.filter(d => catI(d.s) === 0), seen = md.filter(d => cnt[d.k]).length, vs = md.reduce((s, d) => s + (cnt[d.k] || 0), 0);
+        return { m: md.length, seen, vs, pen: md.length ? Math.round(100 * seen / md.length) : 0, avg: md.length ? vs / md.length : 0 };
+      };
+      const col = f => f >= 2 ? 'var(--ok)' : f >= 1 ? 'var(--wa)' : '#ef4444', fmo = s => s.avg / (P / 30);
+      const sm = (name, s, icon) => `<summary>${icon}<b>${esc(name)}</b> <span class="mu">· ${medT(s.m)}</span><div style="font-size:13px;margin-top:2px"><b>${s.pen} %</b> <span class="mu">de couverture (${s.seen}/${s.m}) ·</span> <b style="color:${col(fmo(s))}">${fm(s.avg)} visite(s) par médecin</b></div><div class="pbar"><i style="width:${s.pen}%;background:${col(fmo(s))}"></i></div></summary>`;
+      const g = {};
+      ST.doctors.forEach(d => { const z = d.z || 'Sans secteur'; (g[z] = g[z] || []).push(d); });
+      const secH = (z, a) => `<details class="card">${sm(z, st(a), '')}${a.slice().sort((x, y) => (L[x.k] || '').localeCompare(L[y.k] || '') || x.n.localeCompare(y.n)).map(d => `<div class="row" style="${bl(d.s)}"><div ${FI(d.k)}><b class="${old(L[d.k]) ? 'r' : ''}">${esc(d.n)}</b><small>${sp_(d)} · ${cnt[d.k] || 0} visite(s) · ${fd(L[d.k])}</small></div><span class="${old(L[d.k]) ? 'r' : ''}">${old(L[d.k]) ? 'à revoir' : ''}</span></div>`).join('')}</details>`;
+      const ents = Object.entries(g).map(([z, a]) => ({ z, a, s: st(a) })).sort((x, y) => x.s.pen - y.s.pen || x.z.localeCompare(y.z));
+      let body;
+      if (!ST.regs.length) body = ents.map(e => secH(e.z, e.a)).join('');
+      else {
+        const rg = {}, ord = [];
+        ents.forEach(e => {
+          const r = (e.z === 'Sans secteur' ? '' : regOf(e.z)) || '__none';
+          if (!rg[r]) { rg[r] = []; ord.push(r); }
+          rg[r].push(e);
+        });
+        const rp = r => st(rg[r].flatMap(e => e.a)).pen;
+        ord.sort((a, b) => (a === '__none') - (b === '__none') || rp(a) - rp(b));
+        body = ord.map(r => `<details class="card">${sm(r === '__none' ? 'Sans région' : r, st(rg[r].flatMap(e => e.a)), '📍 ')}${rg[r].map(e => secH(e.z, e.a)).join('')}</details>`).join('');
+      }
+      const G = st(ST.doctors);
+      return hd + `<select id="ap" style="margin-bottom:8px">${[[30, '30 derniers jours'], [90, '3 derniers mois'], [180, '6 derniers mois']].map(([v, l]) => `<option value="${v}" ${P === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <div class="card"><div class="k"><div><b>${G.pen} %</b><small>couverture globale</small></div><div><b style="background:none;-webkit-text-fill-color:${col(fmo(G))};color:${col(fmo(G))}">${fm(G.avg)}</b><small>visites par médecin</small></div><div><b>${G.seen}/${G.m}</b><small>médecins vus</small></div></div></div>
+        <p class="mu" style="margin:0 0 8px;font-size:13px">Couverture = part des médecins du secteur visités au moins une fois sur la période. Fréquence = nombre moyen de visites par médecin. Couleur selon la fréquence par mois : rouge sous 1, orange de 1 à 2, vert à partir de 2. Du moins au mieux couvert. Contacts en rouge : plus d’un mois sans visite.</p>
+        ${body}`;
+    }
+
+    function viewFreq() {
+      const hd = `<h2 data-a="fc" style="cursor:pointer"><span>${fcl ? '▸' : '▾'} Fréquence de visite</span></h2>`;
+      if (fcl) return hd;
+      const t = today(), P = fper, cnt = {};
+      allV().forEach(v => { const x = dayDiff(t, v.d); if (x >= 0 && x < P) cnt[v.k] = (cnt[v.k] || 0) + 1; });
+      const per = n => (n / (P / 30)).toFixed(1).replace('.', ',');
+      const stat = a => ({ n: a.reduce((s, d) => s + (cnt[d.k] || 0), 0), m: nMed(a) });
+      const g = {};
+      ST.doctors.forEach(d => { const z = d.z || 'Sans secteur'; (g[z] = g[z] || []).push(d); });
+      const secH = (z, a) => {
+        const s = stat(a);
+        return `<details class="card"><summary><b>${esc(z)}</b> <span class="mu">· ${medT(s.m)} · ${s.n} visite(s) · ${per(s.n)}/mois</span></summary>${a.slice().sort((x, y) => (cnt[y.k] || 0) - (cnt[x.k] || 0) || x.n.localeCompare(y.n)).map(d => { const c = cnt[d.k] || 0; return `<div class="row" style="${bl(d.s)}"><div ${FI(d.k)}><b>${esc(d.n)}</b><small>${sp_(d)} · ${c ? '≈ 1 visite tous les ' + Math.round(P / c) + ' j' : 'aucune visite'}</small></div><span class="${c ? '' : 'r'}"><b>${c}</b> · ${per(c)}/mois</span></div>`; }).join('')}</details>`;
+      };
+      const ents = Object.entries(g).map(([z, a]) => ({ z, a, n: stat(a).n })).sort((x, y) => y.n - x.n || x.z.localeCompare(y.z));
+      let body;
+      if (!ST.regs.length) body = ents.map(e => secH(e.z, e.a)).join('');
+      else {
+        const rg = {}, ord = [];
+        ents.forEach(e => {
+          const r = (e.z === 'Sans secteur' ? '' : regOf(e.z)) || '__none';
+          if (!rg[r]) { rg[r] = []; ord.push(r); }
+          rg[r].push(e);
+        });
+        const rn = r => stat(rg[r].flatMap(e => e.a)).n;
+        ord.sort((a, b) => (a === '__none') - (b === '__none') || rn(b) - rn(a));
+        body = ord.map(r => {
+          const all = rg[r].flatMap(e => e.a), s = stat(all);
+          return `<details class="card"><summary><b>📍 ${esc(r === '__none' ? 'Sans région' : r)}</b> <span class="mu">· ${medT(s.m)} · ${s.n} visite(s) · ${per(s.n)}/mois</span></summary>${rg[r].map(e => secH(e.z, e.a)).join('')}</details>`;
+        }).join('');
+      }
+      return hd + `<select id="fp" style="margin-bottom:8px">${[[30, '30 derniers jours'], [90, '3 derniers mois'], [180, '6 derniers mois']].map(([v, l]) => `<option value="${v}" ${P === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <p class="mu" style="margin:0 0 8px;font-size:13px">Région › secteur › contact. Nombre de visites sur la période et moyenne par mois.</p>
+        ${body}`;
+    }
+
+    function viewStats() {
+      const V = allV(), t = today(), inR = (d, n) => { const x = dayDiff(t, d); return x >= 0 && x < n; };
+      const w7 = V.filter(v => inR(v.d, 7)).length, m30 = V.filter(v => inR(v.d, 30)).length, s30 = new Set(V.filter(v => inR(v.d, 30)).map(v => v.k)).size;
+      const cov = ST.doctors.length ? Math.round(100 * s30 / ST.doctors.length) : 0;
+
+      return `<div class="card gem-hero k">
+          <div><b>${w7}</b><small>visites, 7 j</small></div>
+          <div><b>${m30}</b><small>visites, 30 j</small></div>
+          <div><b>${cov}%</b><small>couverture 30 j</small></div>
+        </div>
+        ${viewTourPlan()}
+        ${viewList()}
+        ${viewFreq()}
+        ${viewWeek()}
+        ${viewRevoir()}
+        <button class="b" data-a="csv" style="width:100%;margin-top:8px">Exporter les visites (CSV)</button>`;
+    }
+
+    // --- Recommandation de plan de tournée hiérarchisé (1. Région -> 2. Secteurs) ---
+    function computeTourPlan() {
+      const t = today();
+      const L = lastMap();
+      const rs = [...new Set(ST.regs.map(x => x.r))].sort();
+      if (tourReg !== '__all' && tourReg !== '__none' && !rs.includes(tourReg)) tourReg = '__all';
+
+      const hasUnassignedReg = ST.doctors.some(d => !d.z || !regOf(d.z));
+
+      const pool = ST.doctors.filter(d => {
+        const z = d.z || '';
+        const r = z ? (regOf(z) || '__none') : '__none';
+        if (tourReg === '__all') return true;
+        return r === tourReg;
+      });
+
+      const scored = pool.map(d => {
+        const last = L[d.k] || '';
+        const days = last ? dayDiff(t, last) : 999;
+        const isMed = catI(d.s) === 0;
+        const isAm = (d.fl || []).includes('am');
+        const isRdv = (d.fl || []).includes('rdv');
+        let score = 0;
+
+        if (isMed) {
+          if (!last) score = 120;
+          else if (days > 45) score = 105 + Math.min(25, Math.floor((days - 45) / 5));
+          else if (days > 21) score = 75 + Math.min(30, days - 21);
+          else if (days >= 14) score = 35 + (days - 14);
+          else score = Math.max(2, days);
+        } else {
+          if (!last) score = 55;
+          else if (days > 30) score = 45 + Math.min(20, Math.floor((days - 30) / 5));
+          else if (days > 14) score = 25 + (days - 14);
+          else score = Math.max(1, Math.floor(days / 2));
+        }
+
+        if (hasInfo(d)) score += 6;
+        const jitter = tourSeed ? (((d.k.length * 17 + tourSeed * 31) % 13) - 6) : 0;
+        return { d, last, days, isMed, isAm, isRdv, score: score + jitter };
+      });
+
+      // NIVEAU 1 : Regrouper et prioriser D'ABORD par RÉGION
+      const byReg = {};
+      scored.forEach(item => {
+        const z = item.d.z || 'Sans secteur';
+        const r = (z === 'Sans secteur' ? '' : regOf(z)) || '__none';
+        if (!byReg[r]) byReg[r] = { r, label: r === '__none' ? 'Sans région' : r, items: [], bySec: {} };
+        byReg[r].items.push(item);
+        (byReg[r].bySec[z] = byReg[r].bySec[z] || []).push(item);
+      });
+
+      const regionList = Object.values(byReg).map(regObj => {
+        const meds = regObj.items.filter(x => x.isMed);
+        const seen30 = meds.filter(x => x.last && x.days >= 0 && x.days < 30).length;
+        const covPct = meds.length ? Math.round(100 * seen30 / meds.length) : 100;
+        const dueMeds = meds.filter(x => !x.last || x.days > 21);
+        const avgAge = meds.length
+          ? meds.reduce((s, x) => s + (x.last ? Math.min(x.days, 120) : 90), 0) / meds.length
+          : 0;
+
+        // NIVEAU 2 : Au sein de cette région, classer tous ses SECTEURS par urgence
+        const sectorsSorted = Object.entries(regObj.bySec).map(([z, sItems]) => {
+          const sMeds = sItems.filter(x => x.isMed);
+          const sSeen30 = sMeds.filter(x => x.last && x.days >= 0 && x.days < 30).length;
+          const sCovPct = sMeds.length ? Math.round(100 * sSeen30 / sMeds.length) : 100;
+          const sAvgAge = sMeds.length
+            ? sMeds.reduce((s, x) => s + (x.last ? Math.min(x.days, 120) : 90), 0) / sMeds.length
+            : 0;
+          const sDueCount = sMeds.filter(x => !x.last || x.days > 21).length;
+
+          const medQueue = sItems.filter(x => x.isMed).sort((a, b) => b.score - a.score || a.d.n.localeCompare(b.d.n));
+          const pharQueue = sItems.filter(x => !x.isMed).sort((a, b) => b.score - a.score || a.d.n.localeCompare(b.d.n));
+          const orderedQueue = [];
+          let mIdx = 0, pIdx = 0;
+          while (mIdx < medQueue.length || pIdx < pharQueue.length) {
+            for (let k = 0; k < 4 && mIdx < medQueue.length; k++) orderedQueue.push(medQueue[mIdx++]);
+            if (pIdx < pharQueue.length) orderedQueue.push(pharQueue[pIdx++]);
+            if (mIdx >= medQueue.length && pIdx < pharQueue.length) orderedQueue.push(pharQueue[pIdx++]);
+          }
+
+          const secUrgency = (100 - sCovPct) * 1.4 + sAvgAge * 0.8 + sDueCount * 6;
+          return {
+            z,
+            covPct: sCovPct,
+            medTotal: sMeds.length,
+            dueCount: sDueCount,
+            avgAge: Math.round(sAvgAge),
+            secUrgency,
+            queue: orderedQueue
+          };
+        }).sort((a, b) => b.secUrgency - a.secUrgency || a.z.localeCompare(b.z));
+
+        const regPriorityScore = (100 - covPct) * 1.6 + dueMeds.length * 8 + avgAge * 0.7;
+        const urgentVolume = regObj.items.filter(x => !x.last || x.days > 21).length;
+        const neededDays = Math.max(1, Math.min(3, Math.ceil(urgentVolume / Math.max(1, tourPace))));
+
+        return {
+          r: regObj.r,
+          label: regObj.label,
+          covPct,
+          medTotal: meds.length,
+          dueMedsCount: dueMeds.length,
+          avgAge: Math.round(avgAge),
+          regPriorityScore,
+          neededDays,
+          sectors: sectorsSorted
+        };
+      }).sort((a, b) => (a.r === '__none') - (b.r === '__none') || b.regPriorityScore - a.regPriorityScore || a.label.localeCompare(b.label));
+
+      const FR_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+      const curWeek = weekDates(0);
+      const todayDow = (new Date(t + 'T00:00:00Z').getUTCDay() + 6) % 7;
+      const targetWeek = todayDow >= 5 ? weekDates(1) : curWeek;
+      const targetDay = todayDow >= 5 ? targetWeek[0] : t;
+
+      const slots = tourMode === 'day'
+        ? [{ date: targetDay, label: 'Tournée du ' + fd(targetDay) }]
+        : targetWeek.map((dStr, idx) => ({ date: dStr, label: FR_DAYS[idx] + ' ' + dStr.slice(8) + '/' + dStr.slice(5, 7) }));
+
+      const usedKeys = new Set();
+      let regIdx = 0;
+      let daysSpentOnCurReg = 0;
+
+      const planDays = slots.map(slot => {
+        const dayEvs = ST.evs.filter(e => e.d === slot.date);
+        const offLoad = Math.min(1, dayEvs.filter(e => evOff(e.t)).reduce((a, e) => a + (e.h ? 0.5 : 1), 0));
+        const eventLabels = dayEvs.map(e => `${evIcon(e.t)} ${e.t}${e.x ? ' (' + e.x + ')' : ''}${e.h ? ' · ' + (e.h === 'm' ? 'Matin' : 'Ap.-midi') : ''}`);
+
+        if (offLoad >= 1 || !regionList.length) {
+          return { ...slot, offFull: offLoad >= 1, offHalf: false, eventLabels, region: null, sectorGroups: [], totalDayVisits: 0 };
+        }
+
+        const cap = Math.max(2, Math.round(tourPace * (1 - offLoad)));
+
+        let chosenReg = null;
+        let guard = 0;
+        while (guard < regionList.length * 2) {
+          guard++;
+          const candReg = regionList[regIdx % regionList.length];
+          const remainingInReg = candReg.sectors.reduce((s, secObj) => s + secObj.queue.filter(it => !usedKeys.has(it.d.k)).length, 0);
+          if (remainingInReg > 0 && (daysSpentOnCurReg < candReg.neededDays || regionList.length === 1)) {
+            chosenReg = candReg;
+            daysSpentOnCurReg++;
+            if (daysSpentOnCurReg >= candReg.neededDays && regionList.length > 1) {
+              regIdx = (regIdx + 1) % regionList.length;
+              daysSpentOnCurReg = 0;
+            }
+            break;
+          } else {
+            regIdx = (regIdx + 1) % regionList.length;
+            daysSpentOnCurReg = 0;
+          }
+        }
+
+        if (!chosenReg) {
+          return { ...slot, offFull: false, offHalf: offLoad > 0, eventLabels, region: null, sectorGroups: [], totalDayVisits: 0 };
+        }
+
+        let remCap = cap;
+        const sectorGroups = [];
+
+        for (const secObj of chosenReg.sectors) {
+          if (remCap <= 0) break;
+          const avail = secObj.queue.filter(it => !usedKeys.has(it.d.k));
+          if (!avail.length) continue;
+
+          const picked = avail.slice(0, remCap);
+          picked.forEach(it => {
+            usedKeys.add(it.d.k);
+            remCap--;
+          });
+
+          picked.sort((a, b) => {
+            if (a.isAm !== b.isAm) return a.isAm ? -1 : 1;
+            if (a.isRdv !== b.isRdv) return a.isRdv ? -1 : 1;
+            if (a.isMed !== b.isMed) return a.isMed ? -1 : 1;
+            return b.score - a.score;
+          });
+
+          sectorGroups.push({
+            z: secObj.z,
+            covPct: secObj.covPct,
+            dueCount: secObj.dueCount,
+            visits: picked
+          });
+        }
+
+        const totalDayVisits = sectorGroups.reduce((s, sg) => s + sg.visits.length, 0);
+        return {
+          ...slot,
+          offFull: false,
+          offHalf: offLoad > 0,
+          eventLabels,
+          region: chosenReg,
+          sectorGroups,
+          totalDayVisits
+        };
+      });
+
+      const allMeds = pool.filter(d => catI(d.s) === 0);
+      const seenBefore = new Set(allMeds.filter(d => L[d.k] && dayDiff(t, L[d.k]) >= 0 && dayDiff(t, L[d.k]) < 30).map(d => d.k));
+      const seenAfter = new Set(seenBefore);
+      planDays.forEach(pd => pd.sectorGroups.forEach(sg => sg.visits.forEach(v => { if (v.isMed) seenAfter.add(v.d.k); })));
+
+      const covBefore = allMeds.length ? Math.round(100 * seenBefore.size / allMeds.length) : 0;
+      const covAfter = allMeds.length ? Math.round(100 * seenAfter.size / allMeds.length) : 0;
+      const totalVisits = planDays.reduce((s, pd) => s + pd.totalDayVisits, 0);
+      const totalSectors = new Set(planDays.flatMap(pd => pd.sectorGroups.map(sg => sg.z))).size;
+
+      return { planDays, regionList, totalVisits, totalSectors, covBefore, covAfter, rs, hasUnassignedReg };
+    }
+
+    function copyTourPlanText() {
+      const { planDays, totalVisits, totalSectors, covBefore, covAfter } = computeTourPlan();
+      const lines = [
+        `🧭 PLAN DE TOURNÉE HIÉRARCHIQUE (${totalVisits} visites · ${totalSectors} secteur(s))`,
+        `Couverture estimée (30 j) : ${covBefore}% → ${covAfter}%`,
+        ''
+      ];
+      planDays.forEach(pd => {
+        if (pd.offFull) {
+          lines.push(`📅 ${pd.label} — Journée non travaillée`);
+          if (pd.eventLabels.length) lines.push(`   Événement : ${pd.eventLabels.join(' · ')}`);
+          lines.push('');
+          return;
+        }
+        const regTitle = pd.region ? `📍 Région : ${pd.region.label} (couv. ${pd.region.covPct}%)` : 'Aucune région';
+        lines.push(`📅 ${pd.label} — ${regTitle}`);
+        if (pd.eventLabels.length) lines.push(`   Événement : ${pd.eventLabels.join(' · ')}`);
+        if (!pd.sectorGroups.length) {
+          lines.push('   (Aucune visite à planifier)');
+        } else {
+          pd.sectorGroups.forEach(sg => {
+            lines.push(`   📁 Secteur : ${sg.z} (couv. ${sg.covPct}%)`);
+            sg.visits.forEach((v, idx) => {
+              const tags = [];
+              if (v.isAm) tags.push('⚠️ Matin uniquement');
+              if (v.isRdv) tags.push('📅 Sur RDV');
+              if (v.d.nt) tags.push(v.d.nt);
+              const when = v.last ? `il y a ${v.days} j` : 'jamais vu';
+              lines.push(`      ${idx + 1}. ${v.d.n} [${v.d.s}] (${when})${tags.length ? ' — ' + tags.join(' | ') : ''}`);
+            });
+          });
+        }
+        lines.push('');
+      });
+
+      const txt = lines.join('\n').trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast('📋 Plan de tournée copié')).catch(() => fallbackCopyText(txt));
+      } else {
+        fallbackCopyText(txt);
+      }
+    }
+
+    function fallbackCopyText(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('📋 Plan de tournée copié');
+      } catch (e) {
+        setStatus('Copie impossible sur cet appareil');
+      }
+      ta.remove();
+    }
+
+    function viewTourPlan() {
+      const hd = `<h2 data-a="tro" style="cursor:pointer"><span>${tourOpen ? '▾' : '▸'} 🧭 Recommandation de plan de tournée</span></h2>`;
+      if (!tourOpen) return hd;
+
+      if (!ST.doctors.length) {
+        return hd + `<div class="card"><span class="mu">Ajoutez ou importez des contacts pour générer un plan de tournée intelligent.</span></div>`;
+      }
+
+      const { planDays, regionList, totalVisits, totalSectors, covBefore, covAfter, rs, hasUnassignedReg } = computeTourPlan();
+
+      const regRankingHtml = regionList.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
+        <div style="font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px">1. PRIORITÉ PAR RÉGION (du moins au mieux couvert)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${regionList.map((rObj, idx) => {
+            const badgeColor = rObj.covPct < 40 ? '#ef4444' : rObj.covPct < 70 ? 'var(--wa)' : 'var(--ok)';
+            return `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--input-bg);border:1px solid var(--bd);font-size:12px">
+              <b style="color:var(--gem-blue)">#${idx + 1}</b>
+              <b>📍 ${esc(rObj.label)}</b>
+              <span style="color:${badgeColor};font-weight:700">${rObj.covPct}%</span>
+              <span class="mu">(${rObj.dueMedsCount} à revoir)</span>
+            </span>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
+      const controls = `<div class="card gem-hero">
+        <div class="g">
+          <div>
+            <label class="mu" style="display:block;font-size:11.5px;margin-bottom:4px">Périmètre (Niveau 1 : Région)</label>
+            <select id="treg">
+              <option value="__all" ${tourReg === '__all' ? 'selected' : ''}>Toutes les régions (ordre de priorité)</option>
+              ${rs.map(r => `<option value="${esc(r)}" ${tourReg === r ? 'selected' : ''}>📍 ${esc(r)}</option>`).join('')}
+              ${hasUnassignedReg ? `<option value="__none" ${tourReg === '__none' ? 'selected' : ''}>📍 Sans région</option>` : ''}
+            </select>
+          </div>
+          <div>
+            <label class="mu" style="display:block;font-size:11.5px;margin-bottom:4px">Horizon</label>
+            <select id="tmod">
+              <option value="week" ${tourMode === 'week' ? 'selected' : ''}>Tournée semaine (Lun–Ven)</option>
+              <option value="day" ${tourMode === 'day' ? 'selected' : ''}>Tournée du jour (1 j)</option>
+            </select>
+          </div>
+        </div>
+        <div class="g" style="margin-bottom:0;align-items:end">
+          <div>
+            <label class="mu" style="display:block;font-size:11.5px;margin-bottom:4px">Rythme cible / jour</label>
+            <select id="tpac">
+              ${[8, 10, 12, 15].map(n => `<option value="${n}" ${tourPace === n ? 'selected' : ''}>${n} visites / jour</option>`).join('')}
+            </select>
+          </div>
+          <button class="b" data-a="trc" style="width:100%">🔄 Recalculer / Varier</button>
+        </div>
+
+        <div class="k" style="margin-top:12px">
+          <div><b>${totalVisits}</b><small>visites ciblées</small></div>
+          <div><b>${totalSectors}</b><small>secteur(s)</small></div>
+          <div><b>${covBefore}% → ${covAfter}%</b><small>couverture 30 j</small></div>
+        </div>
+        ${regRankingHtml}
+      </div>`;
+
+      const dayCards = planDays.map(pd => {
+        const evBanner = pd.eventLabels.length
+          ? `<div style="margin:6px 0;padding:6px 10px;border-radius:12px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:12.5px;font-weight:600">${pd.eventLabels.map(esc).join(' · ')}</div>`
+          : '';
+
+        if (pd.offFull) {
+          return `<div class="card" style="opacity:0.78">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b>${esc(pd.label)}</b>
+              <span class="mu" style="font-size:12px;font-weight:600">Journée non travaillée</span>
+            </div>
+            ${evBanner}
+          </div>`;
+        }
+
+        const regionBanner = pd.region
+          ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;margin:6px 0 10px;border-radius:14px;background:var(--gem-grad-soft);border:1px solid var(--bd-strong)">
+              <div style="font-size:13.5px"><b>📍 Région : ${esc(pd.region.label)}</b> <span class="mu">· couv. ${pd.region.covPct}%</span></div>
+              <span style="font-size:12px;font-weight:700;color:var(--gem-violet)">${pd.sectorGroups.length} secteur(s)</span>
+            </div>`
+          : '';
+
+        const sectorBlocks = pd.sectorGroups.map((sg, sIdx) => {
+          const vRows = sg.visits.map((v, idx) => {
+            const dotColor = CCOL[catI(v.d.s)];
+            const when = v.last ? `il y a ${v.days} j` : 'jamais vu';
+            const alertBadges = [
+              v.isAm ? `<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(245,158,11,0.18);color:var(--wa);font-size:11px;font-weight:700;margin-right:4px">⚠️ Matin uniquement</span>` : '',
+              v.isRdv ? `<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(66,133,244,0.15);color:var(--gem-blue);font-size:11px;font-weight:700;margin-right:4px">📅 Sur RDV</span>` : '',
+              v.d.nt ? `<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:var(--gem-grad-soft);color:var(--tx);font-size:11px;font-weight:600">📝 ${esc(v.d.nt)}</span>` : ''
+            ].filter(Boolean).join('');
+
+            return `<div class="row" style="padding:8px 0">
+              <div ${FI(v.d.k)}>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};flex-shrink:0"></span>
+                  <b>${idx + 1}. ${esc(v.d.n)}</b>
+                </div>
+                <small>${sp_(v.d)} · <span class="${!v.last || v.days > 30 ? 'r' : ''}">${when}</span></small>
+                ${alertBadges ? `<div style="margin-top:4px">${alertBadges}</div>` : ''}
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0">
+                <button class="b s" data-a="fi" data-k="${esc(v.d.k)}" style="padding:6px 10px;font-size:12px">Voir</button>
+                <button class="b" data-a="tsai" data-z="${esc(v.d.z || '__none')}" data-d="${pd.date}" style="padding:6px 10px;font-size:12px">Saisir</button>
+              </div>
+            </div>`;
+          }).join('');
+
+          return `<div style="margin-top:${sIdx === 0 ? '4px' : '12px'};padding-left:10px;border-left:3px solid var(--gem-blue)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:700">📁 Secteur ${sIdx + 1} : ${esc(sg.z)}</span>
+              <span class="mu" style="font-size:11.5px">couv. ${sg.covPct}% · ${sg.visits.length} visite(s)</span>
+            </div>
+            ${vRows}
+          </div>`;
+        }).join('');
+
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <b style="color:var(--gem-blue);font-size:15.5px">${esc(pd.label)}</b>
+            <span class="mu" style="font-size:12px;font-weight:600">${pd.totalDayVisits} visite(s)${pd.offHalf ? ' · ½ journée' : ''}</span>
+          </div>
+          ${evBanner}
+          ${regionBanner}
+          ${sectorBlocks || '<span class="mu">Tous les contacts prioritaires de cette région sont déjà couverts.</span>'}
+        </div>`;
+      }).join('');
+
+      return hd + controls + dayCards + `<button class="b s" data-a="trcp" style="width:100%;margin-bottom:10px">📋 Copier le plan de tournée</button>`;
+    }
+
+    // --- Onglet Frais (Carburant TND & Gemini API OCR) ---
+    const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? 0 : x; };
+    const n3 = n => (+n || 0).toFixed(3).replace('.', ',');
+    const n2 = n => (+n || 0).toFixed(2).replace('.', ',');
+    const fuCmp = (a, b) => a.d.localeCompare(b.d) || ((a.h && b.h) ? a.h.localeCompare(b.h) : 0) || (a.km || 0) - (b.km || 0) || String(a.id).localeCompare(String(b.id));
+
+    const DEF_PRICES = {
+      'Sans plomb (SSP)': 2.525,
+      'Gasoil': 1.985,
+      'Gasoil sans soufre': 2.205,
+      'Autre': ''
+    };
+
+    function getSavedFuelPrices() {
+      try {
+        return JSON.parse(localStorage.getItem('visites_fuel_prices') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveFuelPricePref(fuelType, pu) {
+      if (!(pu > 0) || !fuelType) return;
+      try {
+        const cur = getSavedFuelPrices();
+        cur[fuelType] = pu;
+        localStorage.setItem('visites_fuel_prices', JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    function defaultFuelPrice(fuelType) {
+      const saved = getSavedFuelPrices();
+      if (saved[fuelType] > 0) return saved[fuelType];
+      const sorted = ST.fu.slice().sort(fuCmp).reverse();
+      const found = sorted.find(x => x.c === fuelType && x.pu > 0);
+      if (found) return found.pu;
+      return DEF_PRICES[fuelType] || '';
+    }
+
+    function fuYM() {
+      const t = new Date(today() + 'T00:00:00Z');
+      t.setUTCDate(1);
+      t.setUTCMonth(t.getUTCMonth() + fuM);
+      return t.toISOString().slice(0, 7);
+    }
+
+    function saveFuel() {
+      const g = id => $('#' + id).value.trim(), d = g('fud');
+      if (!d) { setStatus('Choisissez une date'); return; }
+      const fuelType = g('fuc') || FUELS[0];
+      let l = num(g('ful')), pu = num(g('fup')), t = num(g('fum')), m;
+      if (!pu) pu = num(defaultFuelPrice(fuelType));
+      if (l && pu) m = l * pu;
+      else {
+        m = t;
+        if (!l && m && pu) l = m / pu;
+        else if (!pu && l && m) pu = m / l;
+      }
+      if (!(m > 0)) { setStatus('Renseignez le montant payé (ou les litres)'); return; }
+      const roundedPu = Math.round(pu * 1000) / 1000;
+      saveFuelPricePref(fuelType, roundedPu);
+
+      const e = {
+        id: fuE || String(Date.now()),
+        d,
+        c: fuelType,
+        l: Math.round(l * 100) / 100,
+        pu: roundedPu,
+        m: Math.round(m * 1000) / 1000
+      };
+      if (t && Math.abs(t - e.m) > 0.0005) e.mt = Math.round(t * 1000) / 1000;
+      if (g('fuh')) e.h = g('fuh');
+      if (g('fus')) e.st = g('fus');
+      if (num(g('fuk'))) e.km = Math.round(num(g('fuk')));
+      if (g('fur')) e.sr = num(g('fur'));
+      if (g('fux')) e.x = g('fux');
+      const pl = $('#fupl').value;
+      if (pl !== '') e.pl = +pl;
+
+      const i = ST.fu.findIndex(x => x.id === e.id);
+      if (i >= 0) ST.fu[i] = e;
+      else ST.fu.push(e);
+
+      fuO = false;
+      fuE = null;
+      save('fuel');
+      toast('✓ Plein enregistré');
+      render();
+    }
+
+    function exportFuel() {
+      const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+      const rows = ST.fu.slice().sort(fuCmp).map(e => [
+        e.d, e.h, e.st, e.c, e.pl === 1 ? 'oui' : e.pl === 0 ? 'non' : '',
+        e.l, e.pu, e.m, e.mt, e.km, e.sr, e.x
+      ].map(q).join(','));
+      saveFile('frais-carburant.csv', '\ufeffDate,Heure,Station,Carburant,Plein complet,Litres,Prix par litre,Montant exact (TND),Montant du ticket (TND),Km,Solde carte (TND),Note\n' + rows.join('\n'));
+    }
+
+    const FUELMAP = x => {
+      x = String(x || '').toLowerCase();
+      return /ssp|sans plomb|super/.test(x) ? 'Sans plomb (SSP)'
+        : /soufre|50/.test(x) ? 'Gasoil sans soufre'
+        : /gasoil|diesel/.test(x) ? 'Gasoil'
+        : x ? 'Autre' : 'Sans plomb (SSP)';
+    };
+
+    const FUPROMPT = 'Tu lis la photo d’un ticket de carburant ou reçu de paiement carte carburant (station-service, Tunisie). Extrais prioritairement le montant total payé (montant_ticket) et le type de carburant (carburant), ainsi que : date (AAAA-MM-JJ), heure (HH:MM), station (nom de la station), litres (nombre ou null), prix_litre (nombre ou null), solde_restant (nombre ou null). Même si le nombre de litres ou le prix unitaire est coupé, absent ou illisible sur le ticket, renvoie impérativement montant_ticket et carburant. La date du ticket est écrite JJ/MM/AAAA : convertis-la en AAAA-MM-JJ. Mets null pour toute autre valeur illisible. Ne renvoie jamais de numéro de carte, de numéro de ticket ni d’immatriculation.';
+
+    function shrink(file) {
+      return new Promise((res, rej) => {
+        const img = new Image(), u = URL.createObjectURL(file);
+        img.onload = () => {
+          const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(u);
+          c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+        img.src = u;
+      });
+    }
+
+    const b2d = b => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(b);
+    });
+
+    const d2b = u => {
+      const [h, b] = u.split(','), m = h.match(/:(.*?);/)[1], bin = atob(b), a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return new Blob([a], { type: m });
+    };
+
+    let fuelQueue = [];
+    const getQ = () => fuelQueue;
+    const setQ = a => { fuelQueue = Array.isArray(a) ? a : []; };
+
+    async function readTicketGemini(blob) {
+      const dataUrl = await b2d(blob);
+      const base64Data = dataUrl.split(',')[1];
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: FUPROMPT },
+            { inlineData: { mimeType: blob.type || "image/jpeg", data: base64Data } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              date: { type: "STRING", nullable: true },
+              heure: { type: "STRING", nullable: true },
+              station: { type: "STRING", nullable: true },
+              carburant: { type: "STRING", nullable: true },
+              litres: { type: "NUMBER", nullable: true },
+              prix_litre: { type: "NUMBER", nullable: true },
+              montant_ticket: { type: "NUMBER", nullable: true },
+              solde_restant: { type: "NUMBER", nullable: true }
+            }
+          }
+        }
+      };
+
+      let response = null;
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) break;
+          if (response.status === 401 || response.status === 403 || response.status === 400) {
+            throw new Error('api_unavailable');
+          }
+        } catch (err) {
+          if (err.message === 'api_unavailable' || attempt === 2) throw err;
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+
+      if (!response || !response.ok) throw new Error('api_unavailable');
+      const result = await response.json();
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('illisible');
+
+      const r = JSON.parse(text);
+      const detectedFuel = FUELMAP(r.carburant);
+      let l = num(r.litres);
+      let pu = num(r.prix_litre);
+      let mt = num(r.montant_ticket);
+
+      if (!(pu > 0)) {
+        pu = num(defaultFuelPrice(detectedFuel));
+      }
+
+      if (!(l > 0) && mt > 0 && pu > 0) {
+        l = mt / pu;
+      } else if (!(pu > 0) && l > 0 && mt > 0) {
+        pu = mt / l;
+      }
+
+      if (!(l > 0 && pu > 0)) throw new Error('illisible');
+
+      const exactM = Math.round(l * pu * 1000) / 1000;
+      const m = mt > 0 ? Math.round(mt * 1000) / 1000 : exactM;
+      const e = {
+        id: String(Date.now()) + Math.floor(Math.random() * 100),
+        d: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : today(),
+        c: detectedFuel,
+        l: Math.round(l * 100) / 100,
+        pu: Math.round(pu * 1000) / 1000,
+        m
+      };
+      if (/^\d{1,2}:\d{2}$/.test(r.heure || '')) e.h = String(r.heure).padStart(5, '0');
+      if (r.station) e.st = String(r.station).trim();
+      if (mt > 0 && Math.abs(mt - exactM) > 0.005) e.mt = Math.round(mt * 1000) / 1000;
+      if (r.solde_restant != null && num(r.solde_restant)) e.sr = num(r.solde_restant);
+      return e;
+    }
+
+    function addFuel(e) {
+      if (ST.fu.some(x => x.d === e.d && (x.h || '') === (e.h || '') && Math.abs((x.l || 0) - e.l) < 0.005)) return false;
+      ST.fu.push(e);
+      save('fuel');
+      return true;
+    }
+
+    async function handleTicket(f) {
+      if (!f) return;
+      fuBusy = true;
+      fuMsg = 'Lecture intelligente du ticket avec Gemini…';
+      render();
+
+      let blob;
+      try {
+        blob = await shrink(f);
+      } catch (e) {
+        fuBusy = false;
+        fuMsg = 'Photo illisible, réessayez.';
+        render();
+        return;
+      }
+
+      if (navigator.onLine) {
+        try {
+          const e = await readTicketGemini(blob);
+          fuBusy = false;
+          if (addFuel(e)) {
+            fuLast = e.id;
+            fuMsg = '';
+            toast('✓ Plein ajouté');
+          } else {
+            fuMsg = 'Ce ticket est déjà enregistré.';
+          }
+          render();
+          return;
+        } catch (err) {
+          fuBusy = false;
+          if (err && err.message === 'illisible') {
+            fuMsg = 'Ticket illisible : reprenez la photo plus nette ou saisissez le plein à la main.';
+          } else {
+            fuMsg = 'Lecture automatique indisponible : saisissez le plein à la main.';
+            fuO = true;
+            fuE = null;
+          }
+          render();
+          return;
+        }
+      }
+
+      try {
+        const q = getQ();
+        q.push(await b2d(blob));
+        setQ(q);
+        fuMsg = 'Pas de réseau : photo mise en attente (' + getQ().length + '). Elle sera lue automatiquement au retour du réseau.';
+      } catch (e) {
+        fuMsg = 'Impossible de mettre la photo en attente.';
+      }
+      fuBusy = false;
+      render();
+    }
+
+    async function processQueue() {
+      if (fuBusy || !navigator.onLine) return;
+      let q = getQ();
+      if (!q.length) return;
+      fuBusy = true;
+      let n = 0;
+      while (q.length) {
+        try {
+          const e = await readTicketGemini(d2b(q[0]));
+          if (addFuel(e)) n++;
+          q.shift();
+          setQ(q);
+        } catch (err) {
+          if (err && err.message === 'illisible') {
+            q.shift();
+            setQ(q);
+            continue;
+          }
+          break;
+        }
+      }
+      fuBusy = false;
+      if (n) {
+        fuMsg = n + ' ticket(s) en attente ajouté(s).';
+        toast('✓ ' + n + ' plein(s) ajouté(s)');
+      }
+      render();
+    }
+
+    function photoBox() {
+      const q = getQ().length, e = ST.fu.find(x => x.id === fuLast);
+      const last = e ? `<div class="card gem-hero">
+        <b>✦ Plein ajouté par Gemini</b>
+        <small class="mu" style="display:block;margin:4px 0">${fd(e.d)}${e.h ? ' · ' + e.h : ''} · ${esc(e.st || 'Station')} · <b>${n2(e.l)} L</b> × ${n3(e.pu)} = <b>${n3(e.m)} TND</b>${e.mt ? '<br>Ticket : ' + n3(e.mt) + ' TND (arrondi par le pompiste)' : ''}</small>
+        <div style="margin:8px 0">
+          <select data-a="fcg" data-k="${e.id}" style="padding:8px 12px;font-size:13.5px">
+            ${FUELS.map(x => `<option value="${esc(x)}" ${e.c === x ? 'selected' : ''}>⛽ ${esc(x)} (${n3(num(defaultFuelPrice(x)))} TND/L)</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin:6px 0 4px"><b>${e.pl === 1 ? '⛽ Plein complet' : e.pl === 0 ? 'Plein partiel' : '⚠️ Est-ce un plein ?'}</b></div>
+        <div class="g" style="margin:0 0 6px"><button class="${e.pl === 1 ? 'b' : 'b s'}" data-a="fpl" data-k="${e.id}" data-v="1">⛽ C’est un plein</button><button class="${e.pl === 0 ? 'b' : 'b s'}" data-a="fpl" data-k="${e.id}" data-v="0">Pas un plein</button></div>
+        <div class="g" style="margin:6px 0 0"><input id="fkm" inputmode="numeric" placeholder="Km compteur (facultatif)" value="${e.km || ''}"><button class="b" data-a="fkm">Enregistrer</button></div>
+        <div class="g" style="margin:8px 0 0"><button class="b s" data-a="fed" data-k="${e.id}">Modifier</button><button class="b s" data-a="fok">OK</button></div>
+      </div>` : '';
+
+      return `<label class="gem-photo-btn" style="${fuBusy ? 'opacity:.6;pointer-events:none' : ''}">${fuBusy ? '⏳ Lecture intelligente du ticket…' : '📷 Photographier un ticket (OCR Gemini)'}<input type="file" id="fuimg" accept="image/*" capture="environment" hidden></label>
+        <label class="gem-photo-btn secondary" style="${fuBusy ? 'opacity:.6;pointer-events:none' : ''}">🖼 Choisir des photos déjà prises<input type="file" id="fuimg2" accept="image/*" multiple hidden></label>
+        ${fuMsg ? `<p class="mu" style="margin:0 0 8px;font-size:13px">${esc(fuMsg)}</p>` : ''}
+        ${q ? `<p class="mu" style="margin:0 0 8px;font-size:13px">📥 ${q} ticket(s) en attente de lecture (réseau requis).</p>` : ''}
+        ${last}`;
+    }
+
+    function viewFrais() {
+      const ym = fuYM(), lab = new Date(ym + '-01T00:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const all = ST.fu.slice().sort(fuCmp), inM = all.filter(e => e.d.slice(0, 7) === ym);
+      const tm = inM.reduce((s, e) => s + (e.m || 0), 0), tl = inM.reduce((s, e) => s + (e.l || 0), 0), nv = allV().filter(v => v.d.slice(0, 7) === ym).length;
+      let dist = 0, lit = 0, cost = 0, lastKm = null, acc = 0, accC = 0;
+
+      for (const x of all) {
+        if (x.pl === 0) {
+          acc += x.l || 0;
+          accC += x.m || 0;
+          continue;
+        }
+        if (x.km) {
+          if (lastKm != null && x.km > lastKm && x.d.slice(0, 7) === ym) {
+            dist += x.km - lastKm;
+            lit += acc + (x.l || 0);
+            cost += accC + (x.m || 0);
+          }
+          lastKm = x.km;
+          acc = 0;
+          accC = 0;
+        } else {
+          acc += x.l || 0;
+          accC += x.m || 0;
+        }
+      }
+
+      const f = fuE ? ST.fu.find(e => e.id === fuE) : null;
+      const v = x => x == null || x === '' ? '' : String(x).replace('.', ',');
+      const initFuel = f ? f.c : FUELS[0];
+      const initPu = f ? f.pu : defaultFuelPrice(initFuel);
+
+      const form = fuO ? `<div class="card gem-hero">
+        <b>${f ? 'Modifier le plein' : 'Nouveau plein'}</b>
+        <div class="g" style="margin-top:8px"><input type="date" id="fud" value="${f ? f.d : today()}"><input type="time" id="fuh" value="${f && f.h || ''}"></div>
+        <input id="fus" placeholder="Station (ex. OL El Ghazala)" value="${esc(f && f.st || '')}" style="margin-bottom:8px">
+        <select id="fuc" style="margin-bottom:8px">${FUELS.map(x => `<option ${initFuel === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+        <select id="fupl" style="margin-bottom:8px">
+          <option value="1" ${!f || f.pl === 1 ? 'selected' : ''}>⛽ Plein complet (réservoir rempli)</option>
+          <option value="0" ${f && f.pl === 0 ? 'selected' : ''}>Plein partiel (réservoir non rempli)</option>
+          <option value="" ${f && f.pl == null ? 'selected' : ''}>Je ne sais pas</option>
+        </select>
+        <div class="g"><input id="fum" inputmode="decimal" placeholder="Montant payé (TND)" value="${f ? v(f.mt || f.m) : ''}"><input id="fup" inputmode="decimal" placeholder="Prix par litre (TND)" value="${v(initPu)}"></div>
+        <div class="g"><input id="ful" inputmode="decimal" placeholder="Litres (calculé auto)" value="${f ? v(f.l) : ''}"><input id="fuk" inputmode="numeric" placeholder="Km compteur (facultatif)" value="${f && f.km || ''}"></div>
+        <div class="g"><input id="fur" inputmode="decimal" placeholder="Solde carte restant (facultatif)" value="${f ? v(f.sr) : ''}"><input id="fux" placeholder="Note (facultatif)" value="${esc(f && f.x || '')}"></div>
+        <p class="mu" style="font-size:12px;margin:0 0 8px">Le prix au litre est pré-rempli automatiquement : saisissez simplement le montant en TND pour déduire les litres (modifiez le prix uniquement s’il change).</p>
+        <div class="g" style="margin:0"><button class="b" data-a="fsv">Enregistrer</button><button class="b s" data-a="fnw">Annuler</button></div>
+      </div>` : `<button class="b s" data-a="fnw" style="width:100%;margin-bottom:10px">＋ Ajouter un plein manuellement</button>`;
+
+      const list = inM.slice().reverse().map(e => `<div class="row">
+        <div>
+          <b>${fd(e.d)}${e.h ? ' · ' + e.h : ''}</b>
+          <small>${esc(e.st || 'Station non précisée')}${e.c ? ' · ' + esc(e.c) : ''}</small>
+          <small>${n2(e.l)} L · ${n3(e.pu)} TND/L${e.km ? ' · ' + e.km + ' km' : ''}${e.sr != null ? ' · solde ' + n3(e.sr) + ' TND' : ''}</small>
+          ${e.mt ? `<small>Ticket : ${n3(e.mt)} TND (arrondi)</small>` : ''}
+          ${e.pl === 1 ? '<small>⛽ Plein complet</small>' : e.pl === 0 ? '<small>Plein partiel</small>' : `<small>⚠️ Plein ou pas ? <button class="b s" data-a="fpl" data-k="${e.id}" data-v="1" style="padding:3px 10px;font-size:12px">Plein</button> <button class="b s" data-a="fpl" data-k="${e.id}" data-v="0" style="padding:3px 10px;font-size:12px">Partiel</button></small>`}
+          ${e.x ? `<small>${esc(e.x)}</small>` : ''}
+        </div>
+        <div style="text-align:right">
+          <b style="color:var(--gem-blue)">${n3(e.m)} TND</b>
+          <div style="display:flex;gap:6px;margin-top:6px"><button class="b s" data-a="fed" data-k="${e.id}">Modifier</button><button class="b s" data-a="fdl" data-k="${e.id}">${fuD === e.id ? 'Sûr ?' : 'Suppr.'}</button></div>
+        </div>
+      </div>`).join('');
+
+      return photoBox() + form + `<div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <button class="b s" data-a="fmp">‹</button>
+          <b style="text-transform:capitalize">${lab}</b>
+          <button class="b s" data-a="fmn" ${fuM >= 0 ? 'disabled style="opacity:.4"' : ''}>›</button>
+        </div>
+        <div class="k" style="margin-top:12px">
+          <div><b>${n3(tm)}</b><small>TND dépensés</small></div>
+          <div><b>${n2(tl)}</b><small>litres</small></div>
+          <div><b>${inM.length}</b><small>plein(s)</small></div>
+        </div>
+        <p class="mu" style="font-size:13px;margin:10px 0 0;text-align:center">${tl ? 'Prix moyen ' + n3(tm / tl) + ' TND/L' : 'Aucun plein ce mois-ci'}${nv && tm ? ' · ' + n3(tm / nv) + ' TND par visite (' + nv + ' visites)' : ''}${dist ? '<br>≈ ' + dist + ' km (pleins complets) · ' + n2(lit / dist * 100) + ' L/100 km · ' + n3(cost / dist) + ' TND/km' : ''}</p>
+      </div>
+      <div class="card">${list || '<span class="mu">Aucun plein enregistré pour ce mois.</span>'}</div>
+      ${ST.fu.length ? `<button class="b s" data-a="fcv" style="width:100%">Exporter les frais (CSV)</button>` : ''}`;
+    }
+
+    // --- Onglet Import & Sauvegarde ---
+    function parse(text, year) {
+      const docs = {}, vis = [], DY = { lundi: 0, mardi: 1, mercredi: 2, mecredi: 2, jeudi: 3, vendredi: 4 }, M = MO.join('|');
+      let wk = null, off = null, sector = '', prev = Infinity, y = year;
+
+      for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) continue;
+        let n = norm(line), m;
+
+        if ((m = n.match(new RegExp('^(\\d{1,2})\\s+(' + M + ')\\s*$')))) {
+          const mi = MO.indexOf(m[2]);
+          let t = Date.UTC(y, mi, +m[1]);
+          if (t > prev) {
+            y--;
+            t = Date.UTC(y, mi, +m[1]);
+          }
+          prev = t;
+          wk = t;
+          off = null;
+          continue;
+        }
+
+        if ((m = n.match(/^(lundi|mardi|mercredi|mecredi|jeudi|vendredi)\b\s*(.*)$/))) {
+          off = DY[m[1]];
+          sector = m[2].replace(new RegExp('\\d{1,2}\\s+(' + M + ')'), '').replace(/\(.*?\)/g, '').trim();
+          sector = sector.length <= 3 ? sector.toUpperCase() : tc(sector);
+          continue;
+        }
+
+        if (wk === null || off === null) continue;
+        n = n.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
+        let name, spec;
+
+        if (/^(phar|pharmacie|kipropha|cogepha)\b/.test(n) || / pharma$/.test(n)) {
+          name = n.replace(/^(pharmacie|phar)\s+/, '').replace(/^phar$/, '');
+          spec = /^(kipropha|cogepha)\b/.test(n) || (/ pharma$/.test(n) && !/^(phar|pharmacie)\b/.test(n)) ? 'Grossiste' : 'Pharmacie';
+        } else {
+          const s = n.match(/\b(mgm|mg|gyn|famille|rt|phar|psy\w*|neur\w*|urgentiste)\b/);
+          if (!s || !s.index) continue;
+          name = n.slice(0, s.index).trim();
+          const w = s[1];
+          const hp = /\bhop\b/.test(n);
+          spec = w === 'phar' ? (hp ? 'Phar H' : 'Pharmacie')
+            : w.startsWith('neur') ? 'Neuro'
+            : w.startsWith('psy') ? (hp ? 'Psy H' : 'Psy')
+            : w === 'gyn' ? 'Gynéco'
+            : w === 'rt' ? 'RT'
+            : (/\bcsb\b/.test(norm(line)) || hp) && (w.startsWith('m') || w === 'famille') ? 'MG H'
+            : 'MG';
+        }
+
+        if (name.length < 3) continue;
+        const k = key(name);
+        if (!docs[k]) docs[k] = { k, n: tc(name), s: spec, z: sector };
+        vis.push({ k, d: new Date(wk + off * 864e5).toISOString().slice(0, 10) });
+      }
+      return { docs: Object.values(docs), vis };
+    }
+
+    function doImport(r) {
+      const have = new Set(ST.doctors.map(d => d.k));
+      let nd = 0, nv = 0;
+      r.docs.forEach(d => {
+        if (!have.has(d.k)) {
+          ST.doctors.push(d);
+          have.add(d.k);
+          nd++;
+        }
+      });
+      const seen = new Set(allV().map(v => v.k + '|' + v.d)), tm = new Set();
+      r.vis.forEach(v => {
+        const id = v.k + '|' + v.d;
+        if (seen.has(id)) return;
+        seen.add(id);
+        const m = v.d.slice(0, 7);
+        (ST.visits[m] = ST.visits[m] || []).push(v);
+        tm.add(m);
+        nv++;
+      });
+      save('doctors');
+      tm.forEach(m => save('v-' + m));
+      imp = null;
+      tab = 'jour';
+      render();
+      setStatus(nd + ' contacts, ' + nv + ' visites importés');
+    }
+
+    function backup() {
+      return JSON.stringify({
+        v: 1,
+        doctors: ST.doctors,
+        ign: ST.ign,
+        regs: ST.regs,
+        evs: ST.evs,
+        fu: ST.fu,
+        visits: ST.visits
+      });
+    }
+
+    function saveFile(name, data) {
+      try {
+        const mime = name.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+        const blob = new Blob([data], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        toast('✓ Fichier exporté');
+      } catch (e) {
+        setStatus('Export impossible ici');
+      }
+    }
+
+    function exportCsv() {
+      const dm = dmap();
+      const rows = allV().sort((a, b) => a.d.localeCompare(b.d)).map(v => {
+        const d = dm[v.k] || {};
+        return [v.d, d.n || v.k, d.s || '', d.z || '', (v.p || []).join(' / '), v.x || ''].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',');
+      });
+      const csv = '\ufeffDate,Nom,Spécialité,Secteur,Produits,Note\n' + rows.join('\n');
+      saveFile('visites.csv', csv);
+    }
+
+    function readRestore(f) {
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const o = JSON.parse(r.result);
+          if (!Array.isArray(o.doctors)) throw 0;
+          rest = o;
+        } catch (e) {
+          rest = null;
+          setStatus('Fichier invalide');
+        }
+        render();
+      };
+      r.readAsText(f);
+    }
+
+    function applyRestore() {
+      const o = rest;
+      if (!o) return;
+      const old = Object.keys(ST.visits);
+      ST.doctors = (o.doctors || []).map(d => SPMAP[d.s] ? { ...d, s: SPMAP[d.s] } : d);
+      ST.ign = o.ign || [];
+      ST.regs = o.regs || [];
+      ST.evs = o.evs || [];
+      ST.fu = o.fu || [];
+      ST.visits = o.visits || {};
+      save('doctors');
+      save('ign');
+      save('regs');
+      save('events');
+      save('fuel');
+      new Set([...old, ...Object.keys(ST.visits)]).forEach(m => save('v-' + m));
+      rest = null;
+      flash = 'Sauvegarde restaurée';
+      render();
+    }
+
+    function mergeIn(o) {
+      let nd = 0, nv = 0;
+      const have = new Set(ST.doctors.map(d => d.k));
+      (o.doctors || []).forEach(d => {
+        if (d && d.k && !have.has(d.k)) {
+          if (SPMAP[d.s]) d.s = SPMAP[d.s];
+          ST.doctors.push(d);
+          have.add(d.k);
+          nd++;
+        } else if (d && d.k) {
+          const cur = ST.doctors.find(x => x.k === d.k);
+          if (cur && !cur.fl && !cur.nt) {
+            if (d.fl) cur.fl = d.fl;
+            if (d.nt) cur.nt = d.nt;
+          }
+        }
+      });
+
+      const idx = {};
+      allV().forEach(v => { idx[v.k + '|' + v.d] = v; });
+      const tm = new Set();
+      Object.values(o.visits || {}).flat().forEach(v => {
+        if (!v || !v.k || !v.d) return;
+        const id = v.k + '|' + v.d, cur = idx[id], m = v.d.slice(0, 7);
+        if (cur) {
+          let ch = false;
+          if (v.p && v.p.length) {
+            const s = new Set([...(cur.p || []), ...v.p]), n = PRODS.filter(x => s.has(x));
+            if (n.length !== (cur.p || []).length) { cur.p = n; ch = true; }
+          }
+          if (v.x && !cur.x) { cur.x = v.x; ch = true; }
+          if (ch) tm.add(m);
+        } else {
+          (ST.visits[m] = ST.visits[m] || []).push(v);
+          idx[id] = v;
+          tm.add(m);
+          nv++;
+        }
+      });
+
+      const hz = new Set(ST.regs.map(x => x.z));
+      (o.regs || []).forEach(x => { if (x && x.z && x.r && !hz.has(x.z)) { ST.regs.push(x); hz.add(x.z); } });
+      const ek = e => e.d + '|' + e.t + '|' + (e.x || ''), he = new Set(ST.evs.map(ek));
+      (o.evs || []).forEach(e => { if (e && e.d && e.t && !he.has(ek(e))) { ST.evs.push(e); he.add(ek(e)); } });
+      const hi = new Set(ST.ign);
+      (o.ign || []).forEach(p => { if (typeof p === 'string' && !hi.has(p)) { ST.ign.push(p); hi.add(p); } });
+      const hf = new Set(ST.fu.map(e => e.id));
+      (o.fu || []).forEach(e => { if (e && e.id && !hf.has(e.id)) { ST.fu.push(e); hf.add(e.id); } });
+
+      save('fuel');
+      save('doctors');
+      save('regs');
+      save('events');
+      save('ign');
+      tm.forEach(m => save('v-' + m));
+      flash = 'Fusion : ' + nd + ' contact(s) et ' + nv + ' visite(s) ajoutés';
+      render();
+    }
+
+    function copyBackupText() {
+      const data = backup();
+      const ta = $('#pj');
+      if (ta) {
+        ta.value = data;
+        ta.select();
+        ta.setSelectionRange(0, data.length);
+        try {
+          document.execCommand('copy');
+          toast('✓ Données JSON copiées');
+          return;
+        } catch (e) {}
+      }
+      setStatus('Sélectionnez et copiez le texte ci-dessous');
+    }
+
+    function viewImp() {
+      const fbCfg = getFbCfg();
+      const fbCode = getFbCode();
+      const fbBadge = fbState === 'on' && !offline
+        ? `<span style="color:var(--ok);font-weight:700">● Synchronisé en temps réel</span>`
+        : fbState === 'connecting' || busy
+        ? `<span style="color:var(--gem-violet);font-weight:700">● Connexion / Synchro…</span>`
+        : `<span style="color:var(--wa);font-weight:700">● Hors réseau (file d’attente locale)</span>`;
+
+      return `<div class="card gem-hero">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <b>☁️ Cloud Firebase pré-configuré (<code>${esc(fbCfg.projectId)}</code>)</b>
+          </div>
+          <div style="font-size:13px;margin-bottom:8px">${fbBadge}</div>
+          <p class="mu" style="font-size:13px;margin:0 0 10px">Votre base personnelle <b>suivi-visites</b> est intégrée directement dans l’application : la synchronisation temps réel démarre automatiquement à chaque ouverture sans aucune manipulation.</p>
+          <div style="margin-bottom:8px">
+            <label class="mu" style="display:block;font-size:12px;margin-bottom:4px">Code espace / profil (identique sur tous vos appareils)</label>
+            <input id="fbcode" placeholder="default" value="${esc(fbCode)}">
+          </div>
+          <div class="g" style="margin-bottom:8px">
+            <button class="b" data-a="fbnow">Forcer la synchro</button>
+            <button class="b s" data-a="fbsavecode">Appliquer le code</button>
+          </div>
+          <details style="margin-top:6px;border-top:1px solid var(--bd);padding-top:8px">
+            <summary style="font-size:13px;font-weight:600;color:var(--ac)">▸ Options avancées (configuration Firebase personnalisée)</summary>
+            <div style="margin-top:8px">
+              <p class="mu" style="font-size:12.5px;margin:0 0 6px">Par défaut, l’application utilise votre projet <code>suivi-visites</code> intégré. Vous pouvez remplacer cette configuration ci-dessous ou réinitialiser à tout moment.</p>
+              <textarea id="fbcfg" rows="4" style="font-family:monospace;font-size:12px;margin-bottom:8px">${esc(JSON.stringify(fbCfg, null, 2))}</textarea>
+              <div class="g" style="margin-bottom:0">
+                <button class="b s" data-a="fbcon">Enregistrer la config</button>
+                ${isCustomFbCfg() ? `<button class="b s" data-a="fbrst" style="color:var(--wa)">Revenir par défaut</button>` : `<button class="b s" data-a="fbnow">Tester la connexion</button>`}
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <p style="margin-top:0">Collez votre rapport nominatif (même format que votre document). Les médecins, pharmacies et l’historique des visites sont reconnus automatiquement ; les doublons sont ignorés.</p>
+          <textarea id="tx" rows="8" placeholder="7 Décembre&#10;Lundi Bardo&#10;Dr Ben Ali MG&#10;Phar Centrale"></textarea>
+          <div class="g" style="margin-top:8px"><input id="yr" type="number" value="${new Date().getFullYear()}"><button class="b" data-a="an">Analyser</button></div>
+          <div id="ir">${imp ? `<p>${imp.docs.length} contacts et ${imp.vis.length} visites trouvés.</p><button class="b" data-a="go">Importer</button>` : ''}</div>
+        </div>
+        <div class="card">
+          <b>Sauvegarde locale et restauration JSON</b>
+          <p class="mu" style="font-size:13px">Exportez un fichier JSON pour conserver une copie de sauvegarde externe ou réimporter vos données existantes.</p>
+          <button class="b" data-a="xb" style="width:100%;margin-bottom:8px">Exporter mes données (JSON)</button>
+          <input id="rf" type="file" accept=".json,application/json">
+          ${rest ? `<p style="margin-top:8px">${rest.doctors.length} contacts et ${Object.values(rest.visits || {}).flat().length} visites dans ce fichier.</p><button class="b" data-a="xm" style="width:100%;margin-bottom:8px">Fusionner (ajoute sans rien supprimer)</button><button class="b s" data-a="xr" style="width:100%">Restaurer (remplace les données actuelles)</button>` : ''}
+        </div>
+        <div class="card">
+          <b>Transfert rapide par copier-coller</b>
+          <p class="mu" style="font-size:13px">Copiez l’ensemble de vos données au format texte JSON ou collez une sauvegarde externe pour la fusionner.</p>
+          <button class="b s" data-a="xc" style="width:100%;margin-bottom:8px">Copier toutes mes données (JSON)</button>
+          <textarea id="pj" rows="3" placeholder="Collez des données JSON ici"></textarea>
+          <button class="b" data-a="xp" style="width:100%;margin-top:8px">Fusionner le texte collé</button>
+        </div>`;
+    }
+
+    function updBanner() {
+      const el = $('#sync');
+      if (!el) return;
+      const q = getQ().length;
+      el.innerHTML = (q && navigator.onLine)
+        ? `<div class="card gem-hero"><b>📥 ${q} ticket(s) en attente</b><small class="mu" style="display:block;margin:4px 0 8px">Réseau détecté : lecture automatique en cours ou cliquez pour relancer.</small><button class="b" data-a="fq" style="width:100%">Traiter les tickets en attente</button></div>`
+        : '';
+    }
+
+    window.addEventListener('online', () => {
+      offline = false;
+      toast('Réseau détecté');
+      updBanner();
+      if (!db) initCloudSync();
+      else if (dirty.size || pendIds().length) flush();
+      processQueue();
+    });
+    window.addEventListener('offline', () => {
+      offline = true;
+      setStatus('Hors réseau');
+      updBanner();
+    });
+
+    // --- Rendu principal & Gestion des événements ---
+    function render() {
+      try {
+        saveUI();
+        updBanner();
+        drawFiche();
+        const tabsEl = $('#tabs');
+        const appEl = $('#app');
+        if (tabsEl) {
+          tabsEl.innerHTML = [
+            ['jour', 'Saisie'],
+            ['docs', 'Contacts'],
+            ['stats', 'Stats'],
+            ['frais', 'Frais'],
+            ['imp', 'Import']
+          ].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${l}</button>`).join('');
+        }
+        if (appEl) {
+          appEl.innerHTML = tab === 'jour' ? viewJour()
+            : tab === 'docs' ? viewDocs()
+            : tab === 'stats' ? viewStats()
+            : tab === 'frais' ? viewFrais()
+            : viewImp();
+        }
+      } catch (err) {
+        const appEl = $('#app');
+        if (appEl) {
+          appEl.innerHTML = `<div class="card" style="border-color:#ef4444"><b class="r">Erreur d’affichage</b><p class="mu" style="font-size:13px">${esc(err && err.message ? err.message : String(err))}</p></div>`;
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      const isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('visites_theme', next); } catch (e) {}
+      toast(next === 'dark' ? '✦ Thème sombre spatial activé' : '✦ Thème clair lumineux activé');
+    }
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]');
+      if (!b || b.tagName === 'INPUT') return;
+      const a = b.dataset.a, k = b.dataset.k;
+
+      if (a === 'thm') toggleTheme();
+      else if (a === 'tab') { tab = k; render(); }
+      else if (a === 'tg') toggle(k);
+      else if (a === 'ok') { ed = null; edNew = false; edSnap = null; toast('✓ Visite enregistrée'); render(); }
+      else if (a === 'no') cancelEd();
+      else if (a === 'vj') { vjOpen = !vjOpen; render(); }
+      else if (a === 'ov') {
+        const m = date.slice(0, 7), v = (ST.visits[m] || []).find(v => v.k === k && v.d === date);
+        if (v) { ed = k; edNew = false; edSnap = { p: (v.p || []).slice(), x: v.x }; render(); }
+      }
+      else if (a === 'ed') { editK = k; delK = null; render(); }
+      else if (a === 'cx') { editK = null; fed = false; render(); }
+      else if (a === 'sv') saveEdit(k);
+      else if (a === 'rs') renameSector();
+      else if (a === 'vw') { vm = vm === 'nom' ? 'sec' : 'nom'; render(); }
+      else if (a === 'fo') { cs = k; render(); }
+      else if (a === 'rfo') { cg = k; cs = null; render(); }
+      else if (a === 'rbk') { cg = null; cs = null; render(); }
+      else if (a === 'jrfo') { jg = k; sec = ''; render(); }
+      else if (a === 'jrbk') { jg = null; sec = ''; render(); }
+      else if (a === 'ro') { rgOpen = !rgOpen; render(); }
+      else if (a === 'rr') renameRegion();
+      else if (a === 'fc') { fcl = !fcl; render(); }
+      else if (a === 'ho' || a === 'fi') { fk = k; hk = k; fed = false; fie = false; editK = null; hdel = null; render(); }
+      else if (a === 'fx') { fk = null; hk = null; fed = false; fie = false; hdel = null; render(); }
+      else if (a === 'ie') { fie = true; render(); }
+      else if (a === 'ino') { fie = false; render(); }
+      else if (a === 'iclr') {
+        const d = ST.doctors.find(x => x.k === fk);
+        if (d) { delete d.fl; delete d.nt; save('doctors'); toast('Informations effacées'); }
+        fie = false;
+        render();
+      }
+      else if (a === 'iok') {
+        const d = ST.doctors.find(x => x.k === fk);
+        if (d) {
+          const fl = [...document.querySelectorAll('#fiche input[data-a=ifl]:checked')].map(x => x.dataset.f);
+          const nt = $('#int').value.trim();
+          if (fl.length) d.fl = fl; else delete d.fl;
+          if (nt) d.nt = nt; else delete d.nt;
+          save('doctors');
+          toast('✓ Information enregistrée');
+        }
+        fie = false;
+        render();
+      }
+      else if (a === 'fe') { fed = !fed; editK = null; render(); }
+      else if (a === 'hord') { hasc = !hasc; render(); }
+      else if (a === 'ha') {
+        const nd = $('#hdn').value;
+        if (nd) {
+          if (histOf(hk).some(x => x.d === nd)) setStatus('Une visite existe déjà à cette date');
+          else {
+            const m = nd.slice(0, 7);
+            (ST.visits[m] = ST.visits[m] || []).push({ k: hk, d: nd });
+            save('v-' + m);
+            toast('✓ Visite ajoutée');
+            render();
+          }
+        }
+      }
+      else if (a === 'hx') {
+        if (hdel === k) {
+          const m = k.slice(0, 7);
+          ST.visits[m] = (ST.visits[m] || []).filter(x => !(x.k === hk && x.d === k));
+          save('v-' + m);
+          hdel = null;
+          toast('Visite supprimée');
+          render();
+        } else {
+          hdel = k;
+          render();
+        }
+      }
+      else if (a === 'fnw') {
+        fuO = !fuO || !!fuE;
+        if (!fuO) fuE = null;
+        else if (fuE) fuE = null;
+        render();
+      }
+      else if (a === 'fsv') saveFuel();
+      else if (a === 'fed') { fuE = k; fuO = true; render(); window.scrollTo(0, 0); }
+      else if (a === 'fdl') {
+        if (fuD === k) {
+          ST.fu = ST.fu.filter(e => e.id !== k);
+          save('fuel');
+          fuD = null;
+          toast('Plein supprimé');
+        } else fuD = k;
+        render();
+      }
+      else if (a === 'fmp') { fuM--; fuD = null; render(); }
+      else if (a === 'fmn') { if (fuM < 0) { fuM++; fuD = null; render(); } }
+      else if (a === 'fcv') exportFuel();
+      else if (a === 'fq') processQueue();
+      else if (a === 'fkm') {
+        const e = ST.fu.find(x => x.id === fuLast);
+        if (e) {
+          const v = Math.round(num($('#fkm').value));
+          if (v) e.km = v; else delete e.km;
+          save('fuel');
+          toast('✓ Kilométrage enregistré');
+        }
+        render();
+      }
+      else if (a === 'fok') { fuLast = null; fuMsg = ''; render(); }
+      else if (a === 'fpl') {
+        const fe = ST.fu.find(x => x.id === k);
+        if (fe) {
+          fe.pl = +b.dataset.v;
+          save('fuel');
+          toast(fe.pl ? '✓ Plein confirmé' : 'Plein partiel noté');
+        }
+        render();
+      }
+      else if (a === 'evd') { ST.evs.splice(+k, 1); save('events'); render(); }
+      else if (a === 'eva') {
+        const t = $('#evt').value, x = $('#evx').value.trim(), h = $('#evh').value, e = { d: k, t };
+        if (x) e.x = x;
+        if (h) e.h = h;
+        ST.evs.push(e);
+        save('events');
+        toast('✓ Événement ajouté');
+        render();
+      }
+      else if (a === 'xb') saveFile('sauvegarde-visites.json', backup());
+      else if (a === 'xr') applyRestore();
+      else if (a === 'xm') { if (rest) { mergeIn(rest); rest = null; render(); } }
+      else if (a === 'xc') copyBackupText();
+      else if (a === 'fbsavecode') {
+        const codeVal = ($('#fbcode').value.trim() || 'default').replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+        try { localStorage.setItem('visites_fb_code', codeVal); } catch (err) {}
+        toast('☁️ Code espace « ' + codeVal + ' » activé');
+        initCloudSync(true);
+      }
+      else if (a === 'fbcon') {
+        const parsed = parseFirebaseConfigInput($('#fbcfg').value);
+        if (!parsed) {
+          setStatus('Configuration Firebase invalide');
+          toast('⚠️ Collez un objet firebaseConfig valide (avec apiKey et projectId)');
+          return;
+        }
+        const codeVal = ($('#fbcode').value.trim() || 'default').replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+        try {
+          localStorage.setItem('visites_fb_cfg', JSON.stringify(parsed));
+          localStorage.setItem('visites_fb_code', codeVal);
+        } catch (err) {}
+        toast('☁️ Connexion à Firebase…');
+        initCloudSync(true);
+      }
+      else if (a === 'fbnow') {
+        if (!db) {
+          initCloudSync(true);
+        } else {
+          ['doctors', 'ign', 'regs', 'events', 'fuel', ...Object.keys(ST.visits).map(m => 'v-' + m)].forEach(id => dirty.add(id));
+          toast('☁️ Synchronisation forcée…');
+          flush();
+        }
+      }
+      else if (a === 'fbrst') resetToDefaultCloud();
+      else if (a === 'xp') {
+        try {
+          const o = JSON.parse($('#pj').value.trim());
+          if (!Array.isArray(o.doctors)) throw 0;
+          mergeIn(o);
+        } catch (e) {
+          setStatus('Texte invalide : collez des données JSON valides');
+        }
+      }
+      else if (a === 'bk') { cs = null; editK = null; render(); }
+      else if (a === 'cl') { cl = !cl; render(); }
+      else if (a === 'cr') { cr = !cr; render(); }
+      else if (a === 'tro') { tourOpen = !tourOpen; render(); }
+      else if (a === 'trc') { tourSeed++; toast('🔄 Plan de tournée recalculé'); render(); }
+      else if (a === 'trcp') copyTourPlanText();
+      else if (a === 'tsai') {
+        const zVal = b.dataset.z || '';
+        const dVal = b.dataset.d || today();
+        date = dVal;
+        q = '';
+        sec = zVal;
+        if (ST.regs.length) {
+          jg = zVal === '__none' ? '__none' : (regOf(zVal) || '__none');
+        }
+        tab = 'jour';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      else if (a === 'jf') { sec = k; render(); }
+      else if (a === 'jb') { sec = ''; editK = null; render(); }
+      else if (a === 'dp') { dp = true; render(); }
+      else if (a === 'dpx') { dp = false; render(); }
+      else if (a === 'mg') { mergeC(k, b.dataset.j); render(); }
+      else if (a === 'ig') { ST.ign.push(k); save('ign'); render(); }
+      else if (a === 'wp') { wo--; wd = null; render(); }
+      else if (a === 'wn') { if (wo < 0) { wo++; wd = null; render(); } }
+      else if (a === 'wd') { wd = wd === k ? null : k; render(); }
+      else if (a === 'del') {
+        if (delK === k) {
+          ST.doctors = ST.doctors.filter(d => d.k !== k);
+          delK = null;
+          save('doctors');
+          render();
+        } else {
+          delK = k;
+          $('#ld').innerHTML = listDocs();
+        }
+      }
+      else if (a === 'add') {
+        const n = $('#an').value.trim();
+        if (n.length < 3) return;
+        const kk = key(n);
+        if (ST.doctors.some(d => d.k === kk)) {
+          setStatus('Déjà dans la liste');
+          return;
+        }
+        ST.doctors.push({ k: kk, n: tc(n), s: $('#as').value, z: $('#az').value.trim() });
+        save('doctors');
+        toast('✓ Contact ajouté');
+        render();
+      }
+      else if (a === 'an') {
+        imp = parse($('#tx').value, +$('#yr').value || new Date().getFullYear());
+        render();
+        $('#tx').value = '';
+      }
+      else if (a === 'go' && imp) doImport(imp);
+      else if (a === 'csv') exportCsv();
+    });
+
+    document.addEventListener('input', e => {
+      const t = e.target;
+      if (t.id === 'q') { q = t.value; $('#lj').innerHTML = listJour(); }
+      else if (t.id === 'dq') { dq = t.value; $('#ld').innerHTML = listDocs(); }
+      else if (t.id === 'fum' || t.id === 'fup') {
+        const mVal = num($('#fum').value), pVal = num($('#fup').value);
+        if (mVal > 0 && pVal > 0) {
+          $('#ful').value = (mVal / pVal).toFixed(2).replace('.', ',');
+        }
+      }
+      else if (t.id === 'ful') {
+        const lVal = num($('#ful').value), pVal = num($('#fup').value);
+        if (lVal > 0 && pVal > 0) {
+          $('#fum').value = (lVal * pVal).toFixed(3).replace('.', ',');
+        }
+      }
+      else if (t.dataset && t.dataset.a === 'nt') setNote(t.dataset.k, t.value);
+      else if (t.dataset && t.dataset.a === 'hn') histNote(t.dataset.d, t.value);
+    });
+
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (t.dataset && t.dataset.a === 'fcg') {
+        const fe = ST.fu.find(x => x.id === t.dataset.k);
+        if (fe) {
+          fe.c = t.value;
+          const newPu = num(defaultFuelPrice(fe.c));
+          if (newPu > 0) {
+            fe.pu = Math.round(newPu * 1000) / 1000;
+            const baseAmount = fe.mt || fe.m;
+            if (baseAmount > 0) {
+              fe.l = Math.round((baseAmount / fe.pu) * 100) / 100;
+            }
+          }
+          save('fuel');
+          toast('✓ Carburant et litres mis à jour');
+          render();
+        }
+        return;
+      }
+      if (t.id === 'fuc') {
+        const lp = defaultFuelPrice(t.value);
+        if (lp) {
+          $('#fup').value = String(lp).replace('.', ',');
+          const mVal = num($('#fum').value);
+          if (mVal > 0) $('#ful').value = (mVal / lp).toFixed(2).replace('.', ',');
+        }
+        return;
+      }
+      if (t.dataset && t.dataset.a === 'pr') { setProd(t.dataset.k, t.dataset.p, t.checked); return; }
+      if (t.dataset && t.dataset.a === 'rg') { setReg(t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.a === 'hd') { changeDate(t.dataset.i, t.value); return; }
+      if (t.dataset && t.dataset.a === 'hp') { histProd(t.dataset.d, t.dataset.p, t.checked); return; }
+      if (t.id === 'fp') { fper = +t.value; render(); return; }
+      if (t.id === 'fuimg') { handleTicket(t.files && t.files[0]); t.value = ''; return; }
+      if (t.id === 'fuimg2') {
+        const fl = [...(t.files || [])];
+        t.value = '';
+        (async () => { for (const f of fl) await handleTicket(f); })();
+        return;
+      }
+      if (t.id === 'ap') { aper = +t.value; render(); return; }
+      if (t.id === 'treg') { tourReg = t.value; render(); return; }
+      if (t.id === 'tmod') { tourMode = t.value; render(); return; }
+      if (t.id === 'tpac') { tourPace = +t.value || 10; render(); return; }
+      if (t.id === 'rf') { readRestore(t.files && t.files[0]); return; }
+      if (t.id === 'dt' && t.value) { date = t.value; ed = null; render(); }
+      else if (t.id === 'sr') { so = t.value; render(); }
+      else if (t.id === 'co') { cso = t.value; render(); }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && (dirty.size || pendIds().length)) { clearTimeout(timer); flush(); }
+    });
+    window.addEventListener('pagehide', () => {
+      if (dirty.size || pendIds().length) flush();
+    });
+
+    // --- Initialisation immédiate sans écran de chargement ---
+    readLocalCache();
+    render();
+    initCloudSync();
+    setTimeout(processQueue, 3000);
+  </script>
+</body>
+</html>
